@@ -14,6 +14,7 @@ Wejście całego systemu: [`../platform-docs/AGENTS.md`](../platform-docs/AGENTS
 | `src/components/features/` | elementy wizualne Features, `VisualFrame` jest ich ramką |
 | `src/styles/site.css` | kroje, tokeny `--site-*`, klasy wspólne |
 | `src/lib/panel.ts` | adres panelu z `VITE_PANEL_URL` |
+| `public/` | znak Integly: `favicon.svg`, `favicon-32.png`, `favicon-16.png`, `apple-touch-icon.png` (z `platform-docs/ui-makiety/brand/out/operator-ui/`, nie edytować ręcznie; bez znacznika środowiska i bez PWA) |
 
 ## Zasady
 

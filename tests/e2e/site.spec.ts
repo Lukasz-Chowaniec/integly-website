@@ -34,3 +34,15 @@ for (const { path, title } of PAGES) {
     expect(overflow).toBeLessThanOrEqual(0)
   })
 }
+
+test('każda strona ma znak Integly jako favikonę i ikonę iOS z własnego serwera', async ({ page, request }) => {
+  for (const { path } of PAGES) {
+    await page.goto(path)
+    const icons = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+    expect(icons, path).toEqual(['/favicon.svg', '/favicon-32.png', '/favicon-16.png', '/apple-touch-icon.png'])
+    for (const href of icons) {
+      const response = await request.get(href!)
+      expect(response.status(), href!).toBe(200)
+    }
+  }
+})
