@@ -12,8 +12,8 @@ export default defineConfig(({ command, mode }) => {
   return {
     plugins: [vue()],
     appType: 'mpa',
-    // DEV w LAN (standard nazw 2026-11-15): nginx na .27 → 127.0.0.1:5167.
-    server: { host: '0.0.0.0', port: 5167, strictPort: true, allowedHosts: ['dev.website.integly.lan'] },
+    // DEV w LAN (standard nazw 2026-11-15): nginx na .27 → 127.0.0.1:5167. Tylko loopback — serwer Vite wystawiony do sieci = GHSA-p4f5-76q4-ffq7 (audyt 2026-12-21).
+    server: { host: '127.0.0.1', port: 5167, strictPort: true, allowedHosts: ['dev.website.integly.lan'] },
     preview: { host: '127.0.0.1', port: 5167, strictPort: true },
     build: {
       rollupOptions: {

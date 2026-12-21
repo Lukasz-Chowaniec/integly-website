@@ -7,7 +7,7 @@ Public website of Integly: Home, Features, Pricing. Vue 3, Vite and TypeScript, 
 ```bash
 cp .env.example .env     # set VITE_PANEL_URL
 npm install
-npm run dev              # http://0.0.0.0:5167 (strict port, registry: _agents/PORTY.md)
+npm run dev              # http://127.0.0.1:5167 (strict port, registry: _agents/PORTY.md)
 npm run build            # dist/, requires VITE_PANEL_URL
 npm run test             # Vitest
 npm run test:e2e         # Playwright, port 4167 (PLAYWRIGHT_PORT overrides it)
