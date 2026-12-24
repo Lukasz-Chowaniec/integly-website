@@ -8,7 +8,7 @@ Publiczna strona Integly: strona główna z trzema scenami otwarcia, polityka pr
 npm install
 npm run dev            # http://127.0.0.1:5167, w sieci lokalnej http://dev.website.integly.lan
 npm run build          # sprawdza typy i buduje do dist/; wymaga VITE_FORMS
-npm run preview        # podgląd zbudowanej strony, ze ścisłą polityką CSP
+npm run preview        # podgląd zbudowanej strony, ze ścisłą polityką CSP; potrzebuje tego samego VITE_FORMS co budowanie
 npm run test           # testy jednostkowe; część z nich naprawdę uruchamia budowanie
 npm run test:e2e       # testy na zbudowanej stronie, Chromium
 npm run test:e2e:all   # to samo w Chromium, Firefoksie i WebKicie (silnik Safari)

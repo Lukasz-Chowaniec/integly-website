@@ -74,4 +74,4 @@ NIP 547-016-06-89\
 REGON 070506720\
 Wpis w Centralnej Ewidencji i Informacji o Działalności Gospodarczej (CEIDG)
 
-E-mail: contact@integly.pl
+E-mail: [contact@integly.pl](mailto:contact@integly.pl)

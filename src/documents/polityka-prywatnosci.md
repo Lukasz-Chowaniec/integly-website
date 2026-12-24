@@ -29,7 +29,7 @@ Artykuły podane w tabeli pochodzą z rozporządzenia (UE) 2016/679 (RODO).
 | Wybór firm do testów i kontakt z nimi | dane ze zgłoszenia | prawnie uzasadniony interes administratora: wybór firm do testów (art. 6 ust. 1 lit. f) | do zakończenia wyboru firm, najdłużej 12 miesięcy od wysłania |
 | Odpowiedzi na wiadomości i reklamacje | dane z formularza kontaktowego i z korespondencji | prawnie uzasadniony interes administratora: prowadzenie korespondencji, także gdy nadawca wraca do sprawy (art. 6 ust. 1 lit. f) | wiadomość z formularza: najdłużej 12 miesięcy od wysłania; e-maile i listy: najdłużej 12 miesięcy od ostatniej wiadomości w sprawie |
 | Realizacja żądań dotyczących danych osobowych | treść żądania, odpowiedź i dane kontaktowe | obowiązek prawny administratora (art. 6 ust. 1 lit. c w związku z art. 12 i 15–22) | najdłużej 12 miesięcy od odpowiedzi |
-| Działanie i ochrona strony | skrót adresu IP, czyli kod utworzony z niego przy wysłaniu formularza; dzienniki serwerów: adres IP, data i godzina, otwierana podstrona, wynik połączenia, adres strony odsyłającej i rodzaj przeglądarki | prawnie uzasadniony interes administratora: ochrona strony i formularzy przed awariami i nadużyciami (art. 6 ust. 1 lit. f) | skrót: 24 godziny; dzienniki: 14 dni |
+| Działanie i ochrona strony | skrót adresu IP, czyli kod utworzony z niego przy wysłaniu formularza; dzienniki serwerów: adres IP, data i godzina, otwierany adres, wynik połączenia, adres strony odsyłającej oraz nazwa przeglądarki i systemu | prawnie uzasadniony interes administratora: ochrona strony i formularzy przed awariami i nadużyciami (art. 6 ust. 1 lit. f) | skrót: 24 godziny; dzienniki: 14 dni |
 
 Zgłoszenia i wiadomości z formularzy są usuwane automatycznie najpóźniej 12 miesięcy po wysłaniu. Wycofane zgłoszenie jest usuwane w ciągu 14 dni od otrzymania wiadomości o wycofaniu. Sama ta wiadomość jest przechowywana jak pozostała korespondencja.
 
@@ -39,7 +39,7 @@ Firmy zaproszone do testów otrzymują osobną informację o danych przetwarzany
 
 ## 3. Odbiorcy danych
 
-- **Cloudflare, Inc.** (Stany Zjednoczone) pośredniczy w połączeniach ze stroną i działa na zlecenie administratora. Przez sieć Cloudflare przechodzi także treść formularzy. Dane o ruchu na stronie, w tym adres IP, firma ta przetwarza również jako odrębny administrator, według [własnej polityki prywatności](https://www.cloudflare.com/privacypolicy/).
+- **Cloudflare, Inc.** (Stany Zjednoczone) pośredniczy w połączeniach ze stroną i działa na zlecenie administratora. Przez sieć Cloudflare przechodzi także treść formularzy. Gdy Cloudflare ma włączone raportowanie błędów sieci, przeglądarka może wysłać tej firmie także raport o nieudanym połączeniu ze stroną. Dane o ruchu na stronie, w tym adres IP, firma ta przetwarza również jako odrębny administrator, według [własnej polityki prywatności](https://www.cloudflare.com/privacypolicy/).
 - **home.pl sp. z o.o.** (Szczecin) obsługuje skrzynkę e-mail administratora. Trafia do niej korespondencja e-mailowa, także odpowiedzi przytaczające treść zgłoszenia lub wiadomości z formularza. Powiadomienia o nowych zgłoszeniach i wiadomościach nie zawierają danych z formularzy, tylko numery.
 
 Zgłoszenia i wiadomości z formularzy oraz ich kopie zapasowe są przechowywane na serwerach administratora w Polsce. Czytają je wyłącznie administrator i osoby przez niego upoważnione. Organom publicznym dane udostępnia się tylko wtedy, gdy wymagają tego przepisy.
@@ -67,7 +67,7 @@ Samo zgłoszenie można wycofać bez podania przyczyny.
 
 ## 7. Pliki cookie
 
-Strona nie używa plików cookie, narzędzi analitycznych ani skryptów innych firm. Na urządzeniu zapisuje się tylko to, co jest konieczne do wyświetlenia strony i wysłania formularza.
+Strona nie używa plików cookie, narzędzi analitycznych ani skryptów innych firm. Przeglądarka zapisuje na urządzeniu to, co jest potrzebne do wyświetlenia strony i wysłania formularza. Przy włączonym raportowaniu błędów sieci może też zapamiętać ustawienie Cloudflare, które pozwala jej zgłaszać nieudane połączenia.
 
 ## 8. Zmiany polityki
 
@@ -84,4 +84,4 @@ NIP 547-016-06-89\
 REGON 070506720\
 Wpis w Centralnej Ewidencji i Informacji o Działalności Gospodarczej (CEIDG)
 
-E-mail: contact@integly.pl
+E-mail: [contact@integly.pl](mailto:contact@integly.pl)

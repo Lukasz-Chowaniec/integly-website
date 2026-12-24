@@ -141,6 +141,7 @@ describe('stany formularzy', () => {
   it('none: krótka polityka z własnym numerem zamiast pełnej, bez zasad zgłoszeń', () => {
     expect([...none.files.keys()].filter((file) => file.endsWith('.html')).sort()).toEqual(['404.html', 'index.html', 'polityka-prywatnosci/index.html'])
     const policy = parse(none, 'polityka-prywatnosci/index.html')
+    for (const file of ['index.html', 'polityka-prywatnosci/index.html']) expect(meta(parse(none, file), 'robots')).toBeNull()
     expect(policy.querySelector('.document__body')?.textContent).toContain('Strona nie ma formularzy')
     expect(policy.querySelector('.document__version')?.textContent).toMatch(/^Obowiązuje od 5\u00a0stycznia\u00a02027\u00a0r\.\u00a0Wersja\u00a0\d+\.$/)
     expect(policy.querySelector('.document__version')?.textContent).not.toContain(DATE_AND_VERSION)
@@ -151,7 +152,7 @@ describe('stany formularzy', () => {
   it('none: odnośnik w stopce mówi też o kontakcie, bo innego do niego nie ma', () => {
     const labels = (site: BuiltSite) => [...parse(site, 'index.html').querySelectorAll('.footer a')].map((link) => link.textContent)
     expect(labels(none)).toEqual(['Polityka prywatności', 'Dane firmy i\u00a0kontakt'])
-    expect(labels(production)).toEqual(['Polityka prywatności', 'Zasady zgłoszeń do\u00a0testów', 'Dane firmy'])
+    for (const site of [production, contact]) expect(labels(site)).toEqual(['Polityka prywatności', 'Zasady zgłoszeń do\u00a0testów', 'Dane firmy'])
   })
 })
 

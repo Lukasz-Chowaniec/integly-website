@@ -6,7 +6,7 @@ Polityka dotyczy strony integly.pl i korespondencji z administratorem. Nie obejm
 
 ## 1. Zakres danych
 
-Strona nie ma formularzy ani kont użytkowników. Przy jej otwieraniu dzienniki serwerów zapisują adres IP, datę i godzinę, otwieraną podstronę, wynik połączenia, adres strony odsyłającej i rodzaj przeglądarki.
+Strona nie ma formularzy ani kont użytkowników. Przy jej otwieraniu dzienniki serwerów zapisują adres IP, datę i godzinę, otwierany adres, wynik połączenia, adres strony odsyłającej oraz nazwę przeglądarki i systemu.
 
 Osoba, która pisze do administratora, przekazuje mu swój adres i dane zawarte w wiadomości. Podanie ich jest dobrowolne i nie wynika z przepisów, ale bez adresu nie można odpowiedzieć.
 
@@ -24,7 +24,7 @@ Artykuły podane w tabeli pochodzą z rozporządzenia (UE) 2016/679 (RODO).
 
 ## 3. Odbiorcy danych
 
-- **Cloudflare, Inc.** (Stany Zjednoczone) pośredniczy w połączeniach ze stroną i działa na zlecenie administratora. Przeglądarka może też wysłać tej firmie raport o nieudanym połączeniu ze stroną. Dane o ruchu na stronie, w tym adres IP, Cloudflare przetwarza również jako odrębny administrator, według [własnej polityki prywatności](https://www.cloudflare.com/privacypolicy/).
+- **Cloudflare, Inc.** (Stany Zjednoczone) pośredniczy w połączeniach ze stroną i działa na zlecenie administratora. Gdy Cloudflare ma włączone raportowanie błędów sieci, przeglądarka może wysłać tej firmie także raport o nieudanym połączeniu ze stroną. Dane o ruchu na stronie, w tym adres IP, Cloudflare przetwarza również jako odrębny administrator, według [własnej polityki prywatności](https://www.cloudflare.com/privacypolicy/).
 - **home.pl sp. z o.o.** (Szczecin) obsługuje skrzynkę e-mail administratora. Trafia do niej korespondencja e-mailowa.
 
 Organom publicznym dane udostępnia się tylko wtedy, gdy wymagają tego przepisy.
@@ -50,7 +50,7 @@ Osoba, której dane dotyczą, ma prawo do:
 
 ## 7. Pliki cookie
 
-Strona nie używa plików cookie, narzędzi analitycznych ani skryptów innych firm. Przeglądarka zapisuje na urządzeniu pliki potrzebne do wyświetlenia strony. Może też zapamiętać ustawienie Cloudflare, które pozwala jej zgłaszać nieudane połączenia.
+Strona nie używa plików cookie, narzędzi analitycznych ani skryptów innych firm. Przeglądarka zapisuje na urządzeniu pliki potrzebne do wyświetlenia strony. Przy włączonym raportowaniu błędów sieci może też zapamiętać ustawienie Cloudflare, które pozwala jej zgłaszać nieudane połączenia.
 
 ## 8. Zmiany polityki
 
@@ -67,4 +67,4 @@ NIP 547-016-06-89\
 REGON 070506720\
 Wpis w Centralnej Ewidencji i Informacji o Działalności Gospodarczej (CEIDG)
 
-E-mail: contact@integly.pl
+E-mail: [contact@integly.pl](mailto:contact@integly.pl)
