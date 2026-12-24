@@ -582,6 +582,7 @@ test('długa wiadomość widać całą także po „wstecz” i po zmianie szero
   const whole = () => page.locator('#kontakt textarea').evaluate((input) => input.clientHeight >= input.scrollHeight - 1)
   const text = 'Dzień dobry, proszę o kontakt w sprawie testów. '.repeat(28)
   await page.setViewportSize({ width: 800, height: 900 })
+  await expect(control(page, 'kontakt', 'message')).not.toHaveAttribute('style') // puste pole zostaje przy wysokości z arkusza
   await control(page, 'kontakt', 'message').fill(text)
   await expect.poll(whole).toBe(true)
   await page.setViewportSize({ width: 390, height: 844 })

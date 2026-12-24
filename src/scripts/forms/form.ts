@@ -142,7 +142,7 @@ export function startForms(): void {
     function changeCard(view: View): void {
       const before = card.getBoundingClientRect(), white = '0 0 0 100vmax #fff'
       showView(view)
-      if (view === 'form') fitMessage(messageInput) // szerokość okna mogła się zmienić, gdy pola były schowane
+      if (view === 'form') remeasureMessage() // szerokość okna mogła się zmienić, gdy pola były schowane
       // na telefonie karta zwija się od góry, a przycisk zostaje pod palcem, chyba że zdanie o awarii schowałoby się wtedy pod nagłówkiem strony
       if (view === 'failure' && !wide.matches) {
         const underHeader = find(card, '.failure').getBoundingClientRect().top - header.getBoundingClientRect().bottom
@@ -300,14 +300,11 @@ export function startForms(): void {
       caret += caret > 2 ? 1 : 0
       input.setSelectionRange(caret, caret)
     }
-    /** Pole wiadomości rośnie z treścią; tam, gdzie nie robi tego arkusz, wysokość liczy skrypt. */
-    function fitMessage(input: HTMLTextAreaElement): void {
-      if (CSS.supports('field-sizing', 'content') || !input.offsetParent) return // schowanego pola nie da się zmierzyć
-      input.style.height = 'auto'
-      input.style.height = `${input.scrollHeight}px`
-    }
     function measureMessage(input: HTMLTextAreaElement): void {
-      fitMessage(input)
+      if (!CSS.supports('field-sizing', 'content') && input.offsetParent) { // schowanego pola nie da się zmierzyć
+        input.style.height = 'auto'
+        input.style.height = `${input.scrollHeight}px`
+      }
       const { length } = input.value
       find(errorElements.message.parentElement as HTMLElement, '.counter').textContent = length < MESSAGE_LIMIT - 200 ? '' : `${formatNumber(length)} z ${formatNumber(MESSAGE_LIMIT)} znaków`
     }
@@ -344,11 +341,13 @@ export function startForms(): void {
     })
     const messageInput = control('message') as HTMLTextAreaElement
     let width = window.innerWidth
-    window.addEventListener('pageshow', () => measureMessage(messageInput)) // po „wstecz” treść wraca bez zdarzenia input
+    /** Gdy treść albo szerokość zmieniły się bez pisania. Puste pole ma wysokość z arkusza i tak zostaje. */
+    const remeasureMessage = () => { if (messageInput.value) measureMessage(messageInput) }
+    window.addEventListener('pageshow', remeasureMessage) // po „wstecz” treść wraca bez zdarzenia input
     window.addEventListener('resize', () => {
       if (window.innerWidth === width) return // na telefonie wysokość okna zmienia też pasek adresu i klawiatura
       width = window.innerWidth
-      fitMessage(messageInput)
+      remeasureMessage()
     })
     if (hasOtherIndustry) {
       toggleOtherIndustry()
