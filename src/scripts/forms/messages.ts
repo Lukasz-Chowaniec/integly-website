@@ -5,9 +5,11 @@ import { HAS_BETA, type Topic } from './rules'
 
 const inPoland = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', ...options })
 
+const partsOf = (date: Date, options: Intl.DateTimeFormatOptions) => Object.fromEntries(inPoland(options).formatToParts(date).map((part) => [part.type, part.value]))
+
 /** Data i godzina zapisu czasu polskiego, niezależnie od ustawień komputera: „24 grudnia 2026, 19:41”. */
 export function formatSentAt(date: Date): string {
-  const parts = Object.fromEntries(inPoland({ day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).formatToParts(date).map((part) => [part.type, part.value]))
+  const parts = partsOf(date, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
   return `${parts.day}\u00a0${parts.month} ${parts.year}, ${parts.hour}:${parts.minute}`
 }
 
@@ -19,7 +21,8 @@ export function formatRetryTime(date: Date, now: Date): string {
   const day = inPoland({ dateStyle: 'short' })
   const isToday = day.format(time) === day.format(now)
   if (!isToday && time.getTime() - now.getTime() > DAY + MINUTE) return ''
-  return `${isToday ? '' : 'jutro '}po\u00a0${inPoland({ hour: 'numeric', minute: '2-digit' }).format(time)}`
+  const { hour, minute } = partsOf(time, { hour: 'numeric', minute: '2-digit' })
+  return `${isToday ? '' : 'jutro '}po\u00a0${Number(hour)}:${minute}` // Firefox pisze „07:40” także przy samym „numeric”
 }
 
 /** „Do poprawy: 3 pola”. */

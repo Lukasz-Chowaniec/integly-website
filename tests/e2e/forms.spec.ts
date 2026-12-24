@@ -30,6 +30,10 @@ const test = base.extend<{ guard: void }>({
     page.on('console', (message) => {
       // odmowę serwera wypisuje sama przeglądarka; skrypt strony nie pisze w konsoli niczego
       if (/Failed to load resource/.test(message.text()) && message.location().url.endsWith(MESSAGES)) return
+      // tak WebKit opisuje połączenie zerwane przez test
+      if (/^Web Inspector blocked .*\/website\/v1\/messages from loading$/.test(message.text())) return
+      // podgląd Vite dodaje „Vary: Origin”, przez co WebKit pobiera krój drugi raz; na serwerze tego nagłówka nie ma
+      if (/Onest.*was preloaded using link preload but not used/.test(message.text())) return
       problems.push(`konsola (${message.type()}): ${message.text()}`)
     })
     await page.addInitScript(() => {
