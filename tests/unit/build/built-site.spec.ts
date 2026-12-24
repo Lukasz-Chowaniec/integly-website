@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { PAGES } from '../../../build/pages.ts'
+import { PAGES, pagesFor } from '../../../build/pages.ts'
 import { buildSite, DOCUMENTS_VERSION, type BuiltSite } from './build-site.ts'
 
 const DOCUMENT_PAGES = ['polityka-prywatnosci/index.html', 'zasady-zgloszen/index.html']
@@ -11,34 +11,38 @@ const DATE_AND_VERSION = `5\u00a0stycznia\u00a02027\u00a0r.\u00a0Wersja\u00a0${D
 let production: BuiltSite
 let contact: BuiltSite
 let none: BuiltSite
+let development: BuiltSite
+
+const pagesOf = (site: BuiltSite) => pagesFor(site === none || site === development ? 'none' : 'all')
 
 const parse = (site: BuiltSite, file: string) => new DOMParser().parseFromString(site.text(file), 'text/html')
 const meta = (document: Document, name: string) => document.querySelector(`meta[name="${name}"], meta[property="${name}"]`)?.getAttribute('content') ?? null
 
 beforeAll(async () => {
-  ;[production, contact, none] = await Promise.all([
+  ;[production, contact, none, development] = await Promise.all([
     buildSite({ VITE_APP_ENV: 'production', VITE_FORMS: 'all', VITE_DOCUMENTS_DATE: '2027-01-05' }),
     buildSite({ VITE_APP_ENV: 'production', VITE_FORMS: 'contact', VITE_DOCUMENTS_DATE: '2027-01-05' }),
+    buildSite({ VITE_APP_ENV: 'production', VITE_FORMS: 'none', VITE_DOCUMENTS_DATE: '2027-01-05' }),
     buildSite({ VITE_FORMS: 'none' }),
   ])
-  for (const site of [production, contact, none]) expect(site.code, site.output).toBe(0)
+  for (const site of [production, contact, none, development]) expect(site.code, site.output).toBe(0)
 }, 120_000)
 
 /** Odnośniki wewnętrzne, które prowadzą donikąd: brak podstrony, pliku albo miejsca na podstronie. */
 function deadLinks(site: BuiltSite): string[] {
-  return PAGES.flatMap(({ file, address }) =>
+  return pagesOf(site).flatMap(({ file, address }) =>
     [...parse(site, file).querySelectorAll('a[href]')].flatMap((link) => {
       const href = link.getAttribute('href')!
       const url = new URL(href, `https://integly.pl${address ?? '/obcy/adres/'}`)
       if (url.origin !== 'https://integly.pl') return []
-      const target = href.startsWith('#') ? file : PAGES.find((page) => page.address === url.pathname)?.file
+      const target = href.startsWith('#') ? file : pagesOf(site).find((page) => page.address === url.pathname)?.file
       return target && (!url.hash || parse(site, target).getElementById(url.hash.slice(1))) ? [] : [`${file}: ${href}`]
     }))
 }
 
 describe('gotowy HTML', () => {
   it('nie ma komentarzy, znaczników ani stylów i skryptów w treści', () => {
-    for (const site of [production, contact, none]) for (const { file } of PAGES) {
+    for (const site of [production, contact, none]) for (const { file } of pagesOf(site)) {
       const html = site.text(file)
       expect(html, file).not.toMatch(/<!--|{{|}}|\[SIP-|\[data wydania\]|<style|\sstyle=|\son\w+=|"data:/i)
       for (const script of parse(site, file).querySelectorAll('script')) expect(script.hasAttribute('src') || script.type === 'application/ld+json', file).toBe(true)
@@ -48,6 +52,7 @@ describe('gotowy HTML', () => {
   it('każdy odnośnik wewnętrzny prowadzi do istniejącego miejsca', () => {
     expect(deadLinks(production)).toEqual([])
     expect(deadLinks(contact)).toEqual([])
+    expect(deadLinks(none)).toEqual([])
   })
 
   it('arkusz dla przeglądarek bez skryptów stoi tylko w <noscript>', () => {
@@ -67,7 +72,7 @@ describe('dane firmy', () => {
   })
 
   it('nie ma ich nigdzie indziej: na innych podstronach, w <head>, w skryptach ani w opisie paczki', () => {
-    for (const site of [production, contact]) for (const file of site.files.keys()) {
+    for (const site of [production, contact, none]) for (const file of site.files.keys()) {
       if (!/\.(html|js|css|txt|xml|svg)$/.test(file)) continue
       let text = site.text(file)
       if (/^(polityka-prywatnosci|zasady-zgloszen)\//.test(file)) text = text.replace(/<section class="document__company">[\s\S]*?<\/section>/, '')
@@ -100,7 +105,7 @@ describe('data i wersja dokumentów', () => {
 })
 
 describe('stany formularzy', () => {
-  const texts = (site: BuiltSite) => PAGES.map(({ file }) => site.text(file)).join('\n')
+  const texts = (site: BuiltSite) => pagesOf(site).map(({ file }) => site.text(file)).join('\n')
 
   it('all: zgłoszenie do testów i kontakt', () => {
     const document = parse(production, 'index.html')
@@ -127,7 +132,26 @@ describe('stany formularzy', () => {
   it('none: bez formularzy i bez przycisków do nich', () => {
     const document = parse(none, 'index.html')
     expect(document.querySelectorAll('form, #zgloszenie, #kontakt')).toHaveLength(0)
-    for (const { file } of PAGES) expect(parse(none, file).querySelectorAll('.header a')).toHaveLength(1)
+    for (const { file } of pagesOf(none)) expect(parse(none, file).querySelectorAll('.header a')).toHaveLength(1)
+    expect(texts(none)).not.toMatch(/Trwają zapisy|zgłosze|zgloszen|Zgłoś|beta-|#kontakt/i)
+    const scripts = [...none.files.keys()].filter((file) => file.endsWith('.js')).map((file) => none.text(file)).join('\n')
+    expect(scripts).not.toMatch(/website\/v1|attemptId|Brak adresu/)
+  })
+
+  it('none: krótka polityka z własnym numerem zamiast pełnej, bez zasad zgłoszeń', () => {
+    expect([...none.files.keys()].filter((file) => file.endsWith('.html')).sort()).toEqual(['404.html', 'index.html', 'polityka-prywatnosci/index.html'])
+    const policy = parse(none, 'polityka-prywatnosci/index.html')
+    expect(policy.querySelector('.document__body')?.textContent).toContain('Strona nie ma formularzy')
+    expect(policy.querySelector('.document__version')?.textContent).toMatch(/^Obowiązuje od 5\u00a0stycznia\u00a02027\u00a0r\.\u00a0Wersja\u00a0\d+\.$/)
+    expect(policy.querySelector('.document__version')?.textContent).not.toContain(DATE_AND_VERSION)
+    expect(policy.querySelector('.document__company')?.textContent).toMatch(/Chowaniec[\s\S]*547-016-06-89[\s\S]*contact@integly\.pl/)
+    expect(none.text('sitemap.xml').match(/<loc>[^<]*/g)).toEqual(['<loc>https://integly.pl/', '<loc>https://integly.pl/polityka-prywatnosci/'])
+  })
+
+  it('none: odnośnik w stopce mówi też o kontakcie, bo innego do niego nie ma', () => {
+    const labels = (site: BuiltSite) => [...parse(site, 'index.html').querySelectorAll('.footer a')].map((link) => link.textContent)
+    expect(labels(none)).toEqual(['Polityka prywatności', 'Dane firmy i\u00a0kontakt'])
+    expect(labels(production)).toEqual(['Polityka prywatności', 'Zasady zgłoszeń do\u00a0testów', 'Dane firmy'])
   })
 })
 
@@ -176,14 +200,14 @@ describe('dane dla wyszukiwarek', () => {
   })
 
   it('poza produkcją tytuł ma oznaczenie, wszystko ma noindex i nie ma mapy strony', async () => {
-    for (const { file } of PAGES) {
-      const document = parse(none, file)
+    for (const { file } of pagesOf(development)) {
+      const document = parse(development, file)
       expect(document.title).toMatch(/^\[DEV\] /)
       expect(meta(document, 'robots')).toBe('noindex')
     }
-    expect(none.files.has('sitemap.xml')).toBe(false)
+    expect(development.files.has('sitemap.xml')).toBe(false)
     // robot musi móc wejść, żeby przeczytać noindex
-    expect(none.text('robots.txt')).toBe('User-agent: *\nAllow: /\n')
+    expect(development.text('robots.txt')).toBe('User-agent: *\nAllow: /\n')
   })
 
   it('każdy film ma mniej niż 2 MiB', () => {

@@ -1,3 +1,5 @@
+import type { Forms } from './settings.ts'
+
 export interface Page {
   /** nazwa wejścia budowania; od niej zaczynają się nazwy plików podstrony w assets/ */
   name: string
@@ -9,6 +11,8 @@ export interface Page {
   description: string
   /** dalszy ciąg opisu, prawdziwy tylko w czasie zapisów */
   descriptionDuringBeta?: string
+  /** podstrona istnieje tylko wtedy, gdy strona ma choć jeden formularz */
+  onlyWithForms?: boolean
 }
 
 /** Wszystkie podstrony. Nowa podstrona to szkielet HTML i wpis tutaj. */
@@ -34,6 +38,7 @@ export const PAGES: readonly Page[] = [
     address: '/zasady-zgloszen/',
     title: 'Zasady zgłoszeń do testów – Integly',
     description: 'Kto może zgłosić firmę do testów zamkniętych Integly i co dzieje się ze zgłoszeniem.',
+    onlyWithForms: true,
   },
   {
     name: 'not-found',
@@ -46,5 +51,11 @@ export const PAGES: readonly Page[] = [
 
 export const NOT_FOUND = '404.html'
 
-/** Dokumenty z src/documents/. Wydaje się je zawsze razem, z tym samym numerem i datą. */
+/** Podstrony, które ma strona w danym stanie formularzy. */
+export const pagesFor = (forms: Forms): readonly Page[] => PAGES.filter((page) => forms !== 'none' || !page.onlyWithForms)
+
+/** Dokumenty z src/documents/ dla strony z formularzami. Wydaje się je zawsze razem, z tym samym numerem i datą. */
 export const DOCUMENTS = ['polityka-prywatnosci', 'zasady-zgloszen'] as const
+
+/** Polityka strony bez formularzy; zasad zgłoszeń wtedy nie ma. Stoi pod tym samym adresem co polityka z DOCUMENTS. */
+export const POLICY_WITHOUT_FORMS = 'polityka-prywatnosci-bez-formularzy'

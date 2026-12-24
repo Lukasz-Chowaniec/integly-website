@@ -35,14 +35,13 @@ export function readSettings(env: Record<string, string | undefined>, command: '
   if (documentsDate && !isDate(documentsDate)) throw new Error(`VITE_DOCUMENTS_DATE ma wartość „${documentsDate}”. Potrzebna jest prawdziwa data w zapisie RRRR-MM-DD.`)
   if (production && command === 'build') {
     if (!documentsDate) throw new Error('Brak VITE_DOCUMENTS_DATE. Produkcja wymaga daty, od której obowiązują dokumenty, w zapisie RRRR-MM-DD.')
-    if (forms === 'none') throw new Error('Strona bez formularzy (VITE_FORMS=none) wymaga osobnej wersji dokumentów, a jej nie ma. Produkcji w tym stanie nie można zbudować.')
   }
   return { forms, production, label: LABELS[environment], documentsDate }
 }
 
-/** Warunki {{#beta}}…{{/beta}} i {{#contact}}…{{/contact}} w szkieletach i częściach. */
+/** Warunki {{#beta}}…{{/beta}} i {{#contact}}…{{/contact}} w szkieletach i częściach; without-forms jest odwrotnością contact. */
 export function conditionsFor({ forms }: Settings): Record<string, boolean> {
-  return { beta: forms === 'all', contact: forms !== 'none' }
+  return { beta: forms === 'all', contact: forms !== 'none', 'without-forms': forms === 'none' }
 }
 
 /**

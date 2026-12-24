@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkDocumentsAgree, effectiveDate, renderDocument } from '../../../build/documents.ts'
-import { DOCUMENTS } from '../../../build/pages.ts'
+import { DOCUMENTS, POLICY_WITHOUT_FORMS } from '../../../build/pages.ts'
 
 const source = (name: string) => readFileSync(join(import.meta.dirname, `../../../src/documents/${name}.md`), 'utf8')
 const dom = (html: string) => new DOMParser().parseFromString(html, 'text/html').body
@@ -66,15 +66,17 @@ describe('data obowiązywania', () => {
 })
 
 describe('polityka i zasady', () => {
-  const documents = Object.fromEntries(DOCUMENTS.map((name) => [name, renderDocument(source(name), '2027-01-05')]))
+  const ALL = [...DOCUMENTS, POLICY_WITHOUT_FORMS]
+  const documents = Object.fromEntries(ALL.map((name) => [name, renderDocument(source(name), '2027-01-05')]))
 
   it('kotwice, do których prowadzą odnośniki ze strony i z dokumentów, się nie zmieniły', () => {
     expect(dom(documents['polityka-prywatnosci'].html).querySelector('.document__company > h2')?.id).toBe('dane-administratora')
+    expect(dom(documents[POLICY_WITHOUT_FORMS].html).querySelector('.document__company > h2')?.id).toBe('dane-administratora')
     expect(dom(documents['zasady-zgloszen'].html).querySelector('.document__company > h2')?.id).toBe('dane-uslugodawcy')
     expect(dom(documents['polityka-prywatnosci'].html).querySelector('#prawo-sprzeciwu')?.textContent).toBe('6Prawo sprzeciwu')
   })
 
-  it.each(DOCUMENTS)('%s: spis prowadzi kolejno do każdego punktu', (name) => {
+  it.each(ALL)('%s: spis prowadzi kolejno do każdego punktu', (name) => {
     const entries = [...dom(documents[name].toc).querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.textContent])
     const headings = [...dom(documents[name].html).querySelectorAll('h2')].map((heading) => [`#${heading.id}`, heading.textContent])
     expect(entries).toEqual(headings)
@@ -82,7 +84,7 @@ describe('polityka i zasady', () => {
     expect(new Set(headings.map(([id]) => id)).size).toBe(headings.length)
   })
 
-  it.each(DOCUMENTS)('%s: tekst na stronie jest taki sam jak w pliku', (name) => {
+  it.each(ALL)('%s: tekst na stronie jest taki sam jak w pliku', (name) => {
     const letters = (text: string) => text.replace(/\s+/g, '')
     const plain = source(name)
       .replace(/^# .*\n+.*\n/, '') // tytuł i linia z wersją stoją w nagłówku podstrony
@@ -92,16 +94,17 @@ describe('polityka i zasady', () => {
     expect(letters(dom(documents[name].html).textContent)).toBe(letters(plain))
   })
 
-  it.each(DOCUMENTS)('%s: jednoliterowe słowo nie zostaje na końcu wiersza', (name) => {
+  it.each(ALL)('%s: jednoliterowe słowo nie zostaje na końcu wiersza', (name) => {
     expect(dom(documents[name].html).textContent.match(/(?:^|[\s(„])[aiouwz] \S+/i)?.[0]).toBeUndefined()
   })
 
   it('mają ten sam numer wersji i te same dane firmy', () => {
-    expect(() => checkDocumentsAgree(documents)).not.toThrow()
     const [policy, rules] = DOCUMENTS.map((name) => documents[name])
+    expect(() => checkDocumentsAgree({ policy, rules }, { short: documents[POLICY_WITHOUT_FORMS] })).not.toThrow()
+    expect(documents[POLICY_WITHOUT_FORMS].company).toBe(policy.company)
     expect(policy.company).toBe(rules.company)
     expect(policy.company).toContain('Chowaniec')
-    expect(() => checkDocumentsAgree({ policy, rules: { ...rules, versionNumber: '2' } })).toThrow('różne numery wersji')
+    expect(() => checkDocumentsAgree({ policy, rules: { ...rules, versionNumber: '99' } })).toThrow('różne numery wersji')
     expect(() => checkDocumentsAgree({ policy, rules: { ...rules, company: `${rules.company} ` } })).toThrow('różne dane firmy')
   })
 })

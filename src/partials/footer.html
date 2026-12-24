@@ -1,8 +1,8 @@
 <footer class="footer">
   <ul class="footer__links">
     <li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>
-    <li><a href="/zasady-zgloszen/">Zasady zgłoszeń do&nbsp;testów</a></li>
-    <li><a href="/polityka-prywatnosci/#dane-administratora">Dane firmy</a></li>
+    {{#contact}}<li><a href="/zasady-zgloszen/">Zasady zgłoszeń do&nbsp;testów</a></li>{{/contact}}
+    <li><a href="/polityka-prywatnosci/#dane-administratora">Dane firmy{{#without-forms}} i&nbsp;kontakt{{/without-forms}}</a></li>
   </ul>
   <p class="footer__trademarks">Nazwy i&nbsp;znaki towarowe innych firm są ich własnością. Służą tu tylko informacji i&nbsp;nie oznaczają partnerstwa ani rekomendacji.</p>
 </footer>

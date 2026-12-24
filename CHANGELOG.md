@@ -4,6 +4,11 @@ Wszystkie istotne zmiany w projekcie są dokumentowane w tym pliku.
 
 Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
+## 2026-12-24 — wydanie bez formularzy
+
+- `VITE_FORMS=none` buduje się także na produkcję: bez formularzy, przycisków do nich i zasad zgłoszeń, z krótką polityką prywatności (`polityka-prywatnosci-bez-formularzy.md`, wersja 1). Odnośnik w stopce brzmi wtedy „Dane firmy i kontakt”.
+- Polityka i zasady dla strony z formularzami mają numer 2; budowanie pilnuje, żeby numery obu zestawów się różniły, a dane firmy były wszędzie takie same.
+
 ## 2026-12-24 — nowa strona integly.pl
 
 - Strona napisana od nowa według zaakceptowanej makiety: po polsku, z trzema scenami otwarcia, tabelą kanałów, trzema funkcjami, zgłoszeniem do testów zamkniętych i formularzem kontaktowym. Zastępuje angielskie Home, Features i Pricing, które nie wyszły na `integly.pl`.

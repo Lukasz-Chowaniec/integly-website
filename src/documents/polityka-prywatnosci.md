@@ -1,6 +1,6 @@
 # Polityka prywatności
 
-Obowiązuje od [data wydania]. Wersja 1.
+Obowiązuje od [data wydania]. Wersja 2.
 
 Polityka dotyczy strony integly.pl, jej dwóch formularzy (zgłoszenia do testów zamkniętych i formularza kontaktowego) oraz korespondencji w tych sprawach. Nie obejmuje danych, które firmy przetwarzają w Integly na swoich kontach. Dane administratora są w [punkcie 9](#dane-administratora).
 

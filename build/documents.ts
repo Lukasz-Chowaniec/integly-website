@@ -119,10 +119,16 @@ export function renderDocument(source: string, date: string | null): RenderedDoc
   return { version, versionNumber, company, toc, html: html.join('\n') }
 }
 
-/** Oba dokumenty wydaje się razem: z tym samym numerem wersji i z tymi samymi danymi firmy. */
-export function checkDocumentsAgree(documents: Record<string, RenderedDocument>): void {
+/**
+ * Dokumenty strony z formularzami wydaje się razem, więc mają ten sam numer wersji.
+ * Polityka strony bez formularzy to inny tekst pod tym samym adresem, więc numer ma inny. Dane firmy są wszędzie takie same.
+ */
+export function checkDocumentsAgree(documents: Record<string, RenderedDocument>, withoutForms: Record<string, RenderedDocument> = {}): void {
   const names = Object.keys(documents)
-  const differ = (part: 'versionNumber' | 'company') => new Set(names.map((name) => documents[name][part])).size > 1
-  if (differ('versionNumber')) throw new Error(`Dokumenty mają różne numery wersji: ${names.map((name) => `${name} ma ${documents[name].versionNumber}`).join(', ')}. Wpisz w obu ten sam numer, bo wydaje się je zawsze razem.`)
-  if (differ('company')) throw new Error(`Dokumenty mają różne dane firmy: ${names.map((name) => `src/documents/${name}.md`).join(' i ')}. Popraw ostatni punkt, żeby w obu były takie same co do znaku.`)
+  const all = { ...documents, ...withoutForms }
+  if (new Set(names.map((name) => documents[name].versionNumber)).size > 1) throw new Error(`Dokumenty mają różne numery wersji: ${names.map((name) => `${name} ma ${documents[name].versionNumber}`).join(', ')}. Wpisz w obu ten sam numer, bo wydaje się je zawsze razem.`)
+  for (const [name, { versionNumber }] of Object.entries(withoutForms)) {
+    if (names.some((other) => documents[other].versionNumber === versionNumber)) throw new Error(`Dokument ${name} ma ten sam numer wersji co dokumenty strony z formularzami: ${versionNumber}. To różne teksty, więc wpisz różne numery.`)
+  }
+  if (new Set(Object.values(all).map(({ company }) => company)).size > 1) throw new Error(`Dokumenty mają różne dane firmy: ${Object.keys(all).map((name) => `src/documents/${name}.md`).join(' i ')}. Popraw ostatni punkt, żeby wszędzie były takie same co do znaku.`)
 }

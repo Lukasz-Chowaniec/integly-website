@@ -1,5 +1,5 @@
 import { escapeHtml } from './html.ts'
-import { PAGES, type Page } from './pages.ts'
+import { pagesFor, type Page } from './pages.ts'
 import type { Settings } from './settings.ts'
 
 /** Adres kanoniczny jest zawsze adresem produkcji, także w kopii próbnej. */
@@ -33,9 +33,9 @@ export function headConditions(page: Page, { production }: Settings): Record<str
  * Pliki dla wyszukiwarek. Poza produkcją nie ma mapy strony, a robots.txt niczego nie zabrania:
  * robot, któremu zabroniono wejść, nie przeczytałby zakazu indeksowania z podstrony.
  */
-export function filesForSearchEngines({ production }: Settings): Record<string, string> {
+export function filesForSearchEngines({ production, forms }: Settings): Record<string, string> {
   if (!production) return { 'robots.txt': 'User-agent: *\nAllow: /\n' }
-  const addresses = PAGES.flatMap((page) => (page.address === null ? [] : [`  <url><loc>${ORIGIN}${page.address}</loc></url>\n`]))
+  const addresses = pagesFor(forms).flatMap((page) => (page.address === null ? [] : [`  <url><loc>${ORIGIN}${page.address}</loc></url>\n`]))
   return {
     'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`,
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${addresses.join('')}</urlset>\n`,

@@ -1,6 +1,6 @@
 # Zasady zgłoszeń do testów
 
-Obowiązują od [data wydania]. Wersja 1.
+Obowiązują od [data wydania]. Wersja 2.
 
 ## 1. Testy i formularze
 

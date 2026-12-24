@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { buildSite, DOCUMENTS_VERSION, type BuiltSite } from './build-site.ts'
 
 const POLICY = 'src/documents/polityka-prywatnosci.md'
+const SHORT_POLICY = 'src/documents/polityka-prywatnosci-bez-formularzy.md'
 const RULES = 'src/documents/zasady-zgloszen.md'
 const production = { VITE_APP_ENV: 'production', VITE_FORMS: 'all', VITE_DOCUMENTS_DATE: '2027-01-05' }
 
@@ -17,7 +18,7 @@ describe('budowanie przerywa się i mówi, co poprawić', { timeout: 60_000 }, (
     ['produkcja bez daty dokumentów', { VITE_FORMS: 'all', VITE_APP_ENV: 'production' }, 'Brak VITE_DOCUMENTS_DATE. Produkcja wymaga daty, od której obowiązują dokumenty, w zapisie RRRR-MM-DD.'],
     ['data w innym zapisie', { ...production, VITE_DOCUMENTS_DATE: '5.01.2027' }, 'VITE_DOCUMENTS_DATE ma wartość „5.01.2027”. Potrzebna jest prawdziwa data w zapisie RRRR-MM-DD.'],
     ['dzień, którego nie ma', { ...production, VITE_DOCUMENTS_DATE: '2027-02-30' }, 'VITE_DOCUMENTS_DATE ma wartość „2027-02-30”.'],
-    ['produkcja bez formularzy', { ...production, VITE_FORMS: 'none' }, 'Strona bez formularzy (VITE_FORMS=none) wymaga osobnej wersji dokumentów'],
+    ['produkcja bez formularzy i bez daty', { VITE_FORMS: 'none', VITE_APP_ENV: 'production' }, 'Brak VITE_DOCUMENTS_DATE.'],
   ])('%s', async (_, variables, sentence) => {
     const site = await buildSite(variables)
     expect(site.output).toContain(sentence)
@@ -36,7 +37,9 @@ describe('budowanie przerywa się i mówi, co poprawić', { timeout: 60_000 }, (
     ['pole do uzupełnienia', POLICY, 'Strona nie używa plików cookie', 'Serwery prowadzi [pełna nazwa firmy]. Strona nie używa plików cookie', 'src/documents/polityka-prywatnosci.md: W dokumencie zostało pole do uzupełnienia „[pełna nazwa firmy]”.'],
     ['różne numery wersji', RULES, /Wersja \d+\./, 'Wersja 99.', `Dokumenty mają różne numery wersji: polityka-prywatnosci ma ${DOCUMENTS_VERSION}, zasady-zgloszen ma 99.`],
     ['brak numeru wersji', POLICY, / Wersja \d+\./, '', 'src/documents/polityka-prywatnosci.md: Dokument nie ma na początku linii „Obowiązuje od … Wersja 1.”'],
-    ['różne dane firmy', POLICY, 'NIP 547-016-06-89', 'NIP 547-016-06-98', 'Dokumenty mają różne dane firmy: src/documents/polityka-prywatnosci.md i src/documents/zasady-zgloszen.md.'],
+    ['różne dane firmy', POLICY, 'NIP 547-016-06-89', 'NIP 547-016-06-98', 'Dokumenty mają różne dane firmy: src/documents/polityka-prywatnosci.md i src/documents/zasady-zgloszen.md i src/documents/polityka-prywatnosci-bez-formularzy.md.'],
+    ['inne dane firmy w polityce bez formularzy', SHORT_POLICY, 'NIP 547-016-06-89', 'NIP 547-016-06-98', 'Dokumenty mają różne dane firmy'],
+    ['ten sam numer w polityce bez formularzy', SHORT_POLICY, /Wersja \d+\./, `Wersja ${DOCUMENTS_VERSION}.`, `Dokument polityka-prywatnosci-bez-formularzy ma ten sam numer wersji co dokumenty strony z formularzami: ${DOCUMENTS_VERSION}.`],
     ['brak danych firmy', RULES, '## 11. Dane usługodawcy', '## 11. Kontakt', 'src/documents/zasady-zgloszen.md: Dokument nie ma na końcu punktu „Dane administratora” ani „Dane usługodawcy”.'],
     ['styl w treści', 'src/partials/footer.html', '<ul class="footer__links">', '<ul class="footer__links" style="gap:0">', 'Jest styl albo skrypt w atrybucie'],
     ['styl w apostrofach', 'src/partials/footer.html', '<ul class="footer__links">', `<ul class="footer__links" style='gap:0'>`, 'Jest styl albo skrypt w atrybucie'],
