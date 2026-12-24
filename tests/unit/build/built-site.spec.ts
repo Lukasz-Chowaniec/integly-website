@@ -186,6 +186,13 @@ describe('dane dla wyszukiwarek', () => {
     expect(none.text('robots.txt')).toBe('User-agent: *\nAllow: /\n')
   })
 
+  it('każdy film ma mniej niż 2 MiB', () => {
+    // WebKit na Linuksie przy większym pliku czeka z przewinięciem, aż film dojdzie w pobliże końca, i przez pół minuty stoi cała strona
+    const films = [...production.files].filter(([file]) => /\.(mp4|webm)$/.test(file))
+    expect(films).toHaveLength(4)
+    for (const [file, film] of films) expect(film.length, file).toBeLessThan(2 * 1024 * 1024)
+  })
+
   it('obraz do udostępniania ma 1200 × 630 i mieści się w 300 kB', () => {
     const image = production.files.get('share.png')!
     expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630])

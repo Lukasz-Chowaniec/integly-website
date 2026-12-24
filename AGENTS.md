@@ -11,6 +11,7 @@ Publiczna strona `integly.pl`: strona statyczna po polsku. Polecenia, zmienne i 
 | `src/documents/` | teksty dokumentów, jedyne źródło |
 | `src/styles/` | arkusze; o ich kolejności decyduje `src/styles/pages/` |
 | `src/scripts/` | `home.ts` uruchamia sceny (`hero/`), sekcje i formularze (`forms/`) |
+| `src/assets/video/` | film paczek w dwóch rozmiarach, AV1 i H.264. Klatki i kodowanie: `narzedzia/paczki/` przy makiecie; `parcels.mp4` ma `-crf 25 -preset veryslow -refs 5`. Każdy plik ma mieć mniej niż 2 MiB: większy zawiesza stronę w WebKicie na Linuksie |
 | `build/` | wtyczka Vite: składanie, dokumenty, kontrole, dane dla wyszukiwarek; tytuły i opisy podstron w `pages.ts` |
 | `public/` | znak Integly (z `platform-docs/ui-makiety/brand/`, nie edytować ręcznie) i `share.png`, obraz do udostępniania 1200 × 630 |
 
