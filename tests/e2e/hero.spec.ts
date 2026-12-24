@@ -328,11 +328,11 @@ test.describe('wykres godzin', () => {
   const value = (page: Page) => page.locator('.dots__value')
   const browsing = /is-browsing/
 
-  /** Podpis nad słupkiem mówi to samo, co przycisk godziny. */
+  /** Podpis nad słupkiem mówi to samo, co przycisk godziny; oba czyta się naraz, bo do bieżącej godziny wciąż dochodzą zamówienia. */
   async function expectPointed(page: Page, time: string): Promise<void> {
     await expect(page.locator('.dots__axis .is-pointed')).toHaveText(time)
-    const label = await hour(page, time).getAttribute('aria-label')
-    await expect(value(page)).toHaveText(label!.slice(time.length + 2))
+    const matches = () => hour(page, time).evaluate((button, from) => button.getAttribute('aria-label')!.slice(from) === document.querySelector('.dots__value')!.textContent, time.length + 2)
+    await expect.poll(matches).toBe(true)
     await expect(value(page)).toHaveCSS('opacity', '1')
   }
 
