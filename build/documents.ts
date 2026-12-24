@@ -1,3 +1,5 @@
+import { escapeHtml } from './html.ts'
+
 /** Dokumenty z Markdown na HTML: tylko tyle zapisu, ile używają zasady i polityka. */
 
 export interface RenderedDocument {
@@ -5,11 +7,11 @@ export interface RenderedDocument {
   version: string
   /** sam numer wersji; idzie z formularzem */
   versionNumber: string
+  /** dane firmy z ostatniego punktu, bez jego pierwszego zdania, bo ono w każdym dokumencie jest inne */
+  company: string
   toc: string
   html: string
 }
-
-const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 /** Twarde spacje: po jednoliterowych słowach oraz między skrótem albo liczbą a tym, do czego należą. */
 const hardSpaces = (text: string) => text
@@ -57,19 +59,21 @@ function paragraph(lines: string[]): string {
   return '<p>' + lines.map((line) => inline(line.replace(/\s*(\\|\s{2})$/, '')) + (/(\\|\s{2})$/.test(line) ? '<br>' : ' ')).join('').trim() + '</p>'
 }
 
-/** „2026-12-24” → „24 grudnia 2026”; bez daty tak, jak dokument czyta się przed wydaniem. */
+/** „2027-01-05” → „5 stycznia 2027 r.” z twardymi spacjami; bez daty tak, jak dokument czyta się przed wydaniem. */
 export function effectiveDate(date: string | null): string {
   if (!date) return 'dnia wydania strony'
-  return new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`)).replace(' ', '\u00a0')
+  return new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`)).concat(' r.').replaceAll(' ', '\u00a0')
 }
 
 export function renderDocument(source: string, date: string | null): RenderedDocument {
-  const lines = source.replace(/^---\n[\s\S]*?\n---\n/, '').replaceAll('[data wydania]', effectiveDate(date)).split('\n')
+  const lines = source.replace(/^---\n[\s\S]*?\n---\n/, '')
+    .replace(/\[data wydania\](\.?)/g, (_, dot: string) => (date ? effectiveDate(date) : effectiveDate(date) + dot)) // kropka po „r.” kończy też zdanie
+    .split('\n')
   const html: string[] = []
   const headings: { id: string; number: string; name: string }[] = []
   let version = ''
   let versionNumber = ''
-  let inCompanySection = false
+  let companyStart = -1
   let i = 0
   /** Zbiera kolejne linie, dopóki należą do tego samego bloku. */
   const take = (belongs: (line: string) => boolean): string[] => {
@@ -89,9 +93,8 @@ export function renderDocument(source: string, date: string | null): RenderedDoc
       const heading = line.slice(3)
       const [, number = '', name = heading] = heading.match(/^(\d+)\.\s*(.+)/) ?? []
       const id = anchor(heading)
-      if (inCompanySection) html.push('</section>')
-      inCompanySection = /^(\d+\.\s*)?Dane (firmy|usługodawcy|administratora)/.test(heading)
-      if (inCompanySection) html.push('<section class="document__company">')
+      if (companyStart >= 0) throw new Error(`Po danych firmy stoi jeszcze punkt „${heading}”. Dane firmy muszą być ostatnim punktem dokumentu.`)
+      if (/^(\d+\.\s*)?Dane (usługodawcy|administratora)/.test(heading)) companyStart = html.push('<section class="document__company">')
       headings.push({ id, number, name })
       html.push(`<h2 id="${id}">${number ? `<span class="number">${number}</span>` : ''}${inline(name)}</h2>`)
       i++
@@ -103,9 +106,19 @@ export function renderDocument(source: string, date: string | null): RenderedDoc
     else if (isBlockStart(line)) throw new Error(`Dokument używa zapisu, którego budowanie nie zna: „${line}”.`)
     else html.push(paragraph(take((l) => l.trim() !== '' && !isBlockStart(l))))
   }
-  if (inCompanySection) html.push('</section>')
+  if (companyStart < 0) throw new Error('Dokument nie ma na końcu punktu „Dane administratora” ani „Dane usługodawcy”.')
+  const company = html.slice(companyStart + 2).join('\n') // za nagłówkiem i pierwszym zdaniem
+  html.push('</section>')
   if (!versionNumber) throw new Error('Dokument nie ma na początku linii „Obowiązuje od … Wersja 1.”, z której bierze się numer wersji.')
 
   const toc = '<ol>' + headings.map(({ id, number, name }) => `<li><a href="#${id}"><span>${number}</span>${hardSpaces(escapeHtml(name))}</a></li>`).join('') + '</ol>'
-  return { version, versionNumber, toc, html: html.join('\n') }
+  return { version, versionNumber, company, toc, html: html.join('\n') }
+}
+
+/** Oba dokumenty wydaje się razem: z tym samym numerem wersji i z tymi samymi danymi firmy. */
+export function checkDocumentsAgree(documents: Record<string, RenderedDocument>): void {
+  const names = Object.keys(documents)
+  const differ = (part: 'versionNumber' | 'company') => new Set(names.map((name) => documents[name][part])).size > 1
+  if (differ('versionNumber')) throw new Error(`Dokumenty mają różne numery wersji: ${names.map((name) => `${name} ma ${documents[name].versionNumber}`).join(', ')}. Wpisz w obu ten sam numer, bo wydaje się je zawsze razem.`)
+  if (differ('company')) throw new Error(`Dokumenty mają różne dane firmy: ${names.map((name) => `src/documents/${name}.md`).join(' i ')}. Popraw ostatni punkt, żeby w obu były takie same co do znaku.`)
 }

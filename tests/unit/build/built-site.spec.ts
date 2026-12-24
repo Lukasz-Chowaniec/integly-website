@@ -1,0 +1,187 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { PAGES } from '../../../build/pages.ts'
+import { buildSite, type BuiltSite } from './build-site.ts'
+
+const DOCUMENT_PAGES = ['polityka-prywatnosci/index.html', 'zasady-zgloszen/index.html']
+const LISTED = PAGES.filter((page) => page.address !== null)
+const DATE_AND_VERSION = '5\u00a0stycznia\u00a02027\u00a0r.\u00a0Wersja\u00a01.'
+
+let production: BuiltSite
+let contact: BuiltSite
+let none: BuiltSite
+
+const parse = (site: BuiltSite, file: string) => new DOMParser().parseFromString(site.text(file), 'text/html')
+const meta = (document: Document, name: string) => document.querySelector(`meta[name="${name}"], meta[property="${name}"]`)?.getAttribute('content') ?? null
+
+beforeAll(async () => {
+  ;[production, contact, none] = await Promise.all([
+    buildSite({ VITE_APP_ENV: 'production', VITE_FORMS: 'all', VITE_DOCUMENTS_DATE: '2027-01-05' }),
+    buildSite({ VITE_APP_ENV: 'production', VITE_FORMS: 'contact', VITE_DOCUMENTS_DATE: '2027-01-05' }),
+    buildSite({ VITE_FORMS: 'none' }),
+  ])
+  for (const site of [production, contact, none]) expect(site.code, site.output).toBe(0)
+}, 120_000)
+
+/** Odnośniki wewnętrzne, które prowadzą donikąd: brak podstrony, pliku albo miejsca na podstronie. */
+function deadLinks(site: BuiltSite): string[] {
+  return PAGES.flatMap(({ file, address }) =>
+    [...parse(site, file).querySelectorAll('a[href]')].flatMap((link) => {
+      const href = link.getAttribute('href')!
+      const url = new URL(href, `https://integly.pl${address ?? '/obcy/adres/'}`)
+      if (url.origin !== 'https://integly.pl') return []
+      const target = href.startsWith('#') ? file : PAGES.find((page) => page.address === url.pathname)?.file
+      return target && (!url.hash || parse(site, target).getElementById(url.hash.slice(1))) ? [] : [`${file}: ${href}`]
+    }))
+}
+
+describe('gotowy HTML', () => {
+  it('nie ma komentarzy, znaczników ani stylów i skryptów w treści', () => {
+    for (const site of [production, contact, none]) for (const { file } of PAGES) {
+      const html = site.text(file)
+      expect(html, file).not.toMatch(/<!--|{{|}}|\[SIP-|\[data wydania\]|<style|\sstyle=|\son\w+=|"data:/i)
+      for (const script of parse(site, file).querySelectorAll('script')) expect(script.hasAttribute('src') || script.type === 'application/ld+json', file).toBe(true)
+    }
+  })
+
+  it('każdy odnośnik wewnętrzny prowadzi do istniejącego miejsca', () => {
+    expect(deadLinks(production)).toEqual([])
+    expect(deadLinks(contact)).toEqual([])
+  })
+
+  it('arkusz dla przeglądarek bez skryptów stoi tylko w <noscript>', () => {
+    const [sheet] = [...production.files.keys()].filter((file) => file.includes('no-script'))
+    expect(production.text('index.html').replace(/<noscript>[\s\S]*?<\/noscript>/g, '')).not.toContain(sheet)
+    expect(production.text('index.html')).toContain(`href="/${sheet}"`)
+  })
+})
+
+describe('dane firmy', () => {
+  const COMPANY = /Chowaniec|Wapienick|547-?016-?06-?89|070506720|[\w.+-]+@[\w-]+\.\w/
+
+  it('stoją w ostatnim punkcie obu dokumentów, takie same', () => {
+    const blocks = DOCUMENT_PAGES.map((file) => [...parse(production, file).querySelectorAll('.document__company > p')].slice(1).map((p) => p.innerHTML).join('\n'))
+    expect(blocks[0]).toBe(blocks[1])
+    expect(blocks[0]).toMatch(/Chowaniec[\s\S]*547-016-06-89[\s\S]*contact@integly\.pl/)
+  })
+
+  it('nie ma ich nigdzie indziej: na innych podstronach, w <head>, w skryptach ani w opisie paczki', () => {
+    for (const site of [production, contact]) for (const file of site.files.keys()) {
+      if (!/\.(html|js|css|txt|xml|svg)$/.test(file)) continue
+      let text = site.text(file)
+      if (DOCUMENT_PAGES.includes(file)) text = text.replace(/<section class="document__company">[\s\S]*?<\/section>/, '')
+      expect(text.match(COMPANY)?.[0], file).toBeUndefined()
+    }
+    expect(readFileSync(join(import.meta.dirname, '../../../package.json'), 'utf8')).not.toMatch(/Chowaniec|@integly\.pl/)
+  })
+})
+
+describe('data i wersja dokumentów', () => {
+  it('data jest zapisana słownie, z twardymi spacjami, i nie ma po niej drugiej kropki', () => {
+    expect(parse(production, DOCUMENT_PAGES[0]).querySelector('.document__version')?.textContent).toBe(`Obowiązuje od ${DATE_AND_VERSION}`)
+    expect(parse(production, DOCUMENT_PAGES[1]).querySelector('.document__version')?.textContent).toBe(`Obowiązują od ${DATE_AND_VERSION}`)
+  })
+
+  it('numer wersji z tekstu dostają oba formularze i oba potwierdzenia', () => {
+    const document = parse(production, 'index.html')
+    expect([...document.querySelectorAll('form')].map((form) => form.dataset.documentsVersion)).toEqual(['1', '1'])
+    const receipts = [...document.querySelectorAll('.receipt .print-only')].map((note) => note.textContent)
+    expect(receipts).toHaveLength(2)
+    for (const receipt of receipts) expect(receipt).toContain(`Obowiązują od ${DATE_AND_VERSION}Polityka prywatności. Obowiązuje od ${DATE_AND_VERSION}`)
+  })
+
+  it('nowy numer wpisany w obu dokumentach trafia do formularzy', async () => {
+    const site = await buildSite({ VITE_FORMS: 'contact' }, (change) => {
+      for (const name of ['polityka-prywatnosci', 'zasady-zgloszen']) change(`src/documents/${name}.md`, 'Wersja 1.', 'Wersja 2.')
+    })
+    expect(parse(site, 'index.html').querySelector('form')?.dataset.documentsVersion).toBe('2')
+  }, 60_000)
+})
+
+describe('stany formularzy', () => {
+  const texts = (site: BuiltSite) => PAGES.map(({ file }) => site.text(file)).join('\n')
+
+  it('all: zgłoszenie do testów i kontakt', () => {
+    const document = parse(production, 'index.html')
+    expect([...document.querySelectorAll('form')].map((form) => form.dataset.topic)).toEqual(['beta_test', 'contact'])
+    expect(texts(production)).toContain('Trwają zapisy')
+    for (const { file } of PAGES) expect(parse(production, file).querySelectorAll('.header a')).toHaveLength(3)
+  })
+
+  it('contact: sam kontakt, bez śladu zapisów', () => {
+    const document = parse(contact, 'index.html')
+    expect([...document.querySelectorAll('form')].map((form) => form.dataset.topic)).toEqual(['contact'])
+    expect(document.getElementById('zgloszenie')).toBeNull()
+    expect(texts(contact)).not.toMatch(/Trwają zapisy|#zgloszenie|Zgłoś<|beta-/)
+    for (const { file } of PAGES) expect(parse(contact, file).querySelectorAll('.header a')).toHaveLength(2)
+  })
+
+  it('none: bez formularzy i bez przycisków do nich', () => {
+    const document = parse(none, 'index.html')
+    expect(document.querySelectorAll('form, #zgloszenie, #kontakt')).toHaveLength(0)
+    for (const { file } of PAGES) expect(parse(none, file).querySelectorAll('.header a')).toHaveLength(1)
+  })
+})
+
+describe('dane dla wyszukiwarek', () => {
+  it('każda podstrona ma własny tytuł, opis, adres kanoniczny i kartę do udostępniania', () => {
+    for (const { file, address, title } of LISTED) {
+      const document = parse(production, file)
+      const url = `https://integly.pl${address}`
+      expect(document.documentElement.lang).toBe('pl')
+      expect(document.title).toBe(title)
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(url)
+      expect(meta(document, 'og:url')).toBe(url)
+      expect(meta(document, 'og:title')).toBe(title)
+      expect(meta(document, 'og:description')).toBe(meta(document, 'description'))
+      expect(meta(document, 'og:image')).toBe('https://integly.pl/share.png')
+      expect(meta(document, 'twitter:card')).toBe('summary_large_image')
+      expect(meta(document, 'robots')).toBeNull()
+    }
+    for (const of of ['title', 'description'] as const) expect(new Set(PAGES.map((page) => page[of])).size).toBe(PAGES.length)
+  })
+
+  it('strona 404 ma zakaz indeksowania i nie ma adresu kanonicznego', () => {
+    const document = parse(production, '404.html')
+    expect(meta(document, 'robots')).toBe('noindex')
+    expect(document.querySelector('link[rel="canonical"], meta[property^="og:"]')).toBeNull()
+  })
+
+  it('dane strukturalne mówią tylko: nazwa, adres, język i opis', () => {
+    for (const [site, ending] of [[production, ' Trwają zapisy do testów zamkniętych.'], [contact, '']] as const) {
+      expect(JSON.parse(parse(site, 'index.html').querySelector('script[type="application/ld+json"]')!.textContent)).toEqual({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'Integly',
+        url: 'https://integly.pl/',
+        inLanguage: 'pl',
+        description: `Integly to nowy system do zarządzania sprzedażą w sklepach internetowych i na platformach marketplace.${ending}`,
+      })
+    }
+    for (const { file } of PAGES.slice(1)) expect(production.text(file)).not.toContain('ld+json')
+  })
+
+  it('produkcja ma robots.txt i mapę strony z trzema adresami, bez 404', () => {
+    expect(production.text('robots.txt')).toBe('User-agent: *\nAllow: /\n\nSitemap: https://integly.pl/sitemap.xml\n')
+    const sitemap = new DOMParser().parseFromString(production.text('sitemap.xml'), 'application/xml')
+    expect([...sitemap.querySelectorAll('loc')].map((loc) => loc.textContent)).toEqual(['https://integly.pl/', 'https://integly.pl/polityka-prywatnosci/', 'https://integly.pl/zasady-zgloszen/'])
+  })
+
+  it('poza produkcją tytuł ma oznaczenie, wszystko ma noindex i nie ma mapy strony', async () => {
+    for (const { file } of PAGES) {
+      const document = parse(none, file)
+      expect(document.title).toMatch(/^\[DEV\] /)
+      expect(meta(document, 'robots')).toBe('noindex')
+    }
+    expect(none.files.has('sitemap.xml')).toBe(false)
+    // robot musi móc wejść, żeby przeczytać noindex
+    expect(none.text('robots.txt')).toBe('User-agent: *\nAllow: /\n')
+  })
+
+  it('obraz do udostępniania ma 1200 × 630 i mieści się w 300 kB', () => {
+    const image = production.files.get('share.png')!
+    expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630])
+    expect(image.length).toBeLessThan(300_000)
+  })
+})

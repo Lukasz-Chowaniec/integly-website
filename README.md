@@ -1,30 +1,66 @@
-# Integly website
+# Strona integly.pl
 
-Public website of Integly: Home, Features, Pricing. Vue 3, Vite and TypeScript, built as a static site. It has no dependency on core or any API.
+Publiczna strona Integly: strona główna z trzema scenami otwarcia, polityka prywatności, zasady zgłoszeń do testów i strona 404. Zwykły HTML i CSS, skrypty w TypeScript, budowanie w Vite. Wynikiem są pliki statyczne. Z systemem Integly łączy stronę jedno zapytanie: formularze wysyłają wiadomość na `/website/v1/messages`.
 
-## Commands
+## Polecenia
 
 ```bash
-cp .env.example .env     # set VITE_PANEL_URL
 npm install
-npm run dev              # http://127.0.0.1:5167 (strict port, registry: _agents/PORTY.md)
-npm run build            # dist/, requires VITE_PANEL_URL
-npm run test             # Vitest
-npm run test:e2e         # Playwright, port 4167 (PLAYWRIGHT_PORT overrides it)
+npm run dev            # http://127.0.0.1:5167, w sieci lokalnej http://dev.website.integly.lan
+npm run build          # sprawdza typy i buduje do dist/; wymaga VITE_FORMS
+npm run preview        # podgląd zbudowanej strony, ze ścisłą polityką CSP
+npm run test           # testy jednostkowe; część z nich naprawdę uruchamia budowanie
+npm run test:e2e       # testy na zbudowanej stronie, Chromium
+npm run test:e2e:all   # to samo w Chromium, Firefoksie i WebKicie (silnik Safari)
 ```
 
-## Configuration
+`SITE_DIST` zmienia katalog wyniku, `PLAYWRIGHT_PORT` port testów (domyślnie 4167), `CORE_ORIGIN` adres core (domyślnie `http://127.0.0.1:8100`). Przeglądarki do testów instaluje `npx playwright install chromium firefox webkit`.
 
-| Variable | Purpose |
-|---|---|
-| `VITE_PANEL_URL` | Address of the operator panel; "Log in" and "Forgot password?" link to it. Required by `npm run build`. Without it in dev, these links are not shown. |
+## Zmienne budowania
 
-There are no secrets in this application.
+| Zmienna | Wartości | Bez niej |
+|---|---|---|
+| `VITE_FORMS` | `all`, `contact`, `none` | budowanie się przerywa; `npm run dev` pokazuje `all` |
+| `VITE_APP_ENV` | `development`, `staging`, `production` | `development` |
+| `VITE_DOCUMENTS_DATE` | dzień, od którego obowiązują dokumenty, `RRRR-MM-DD` | w dokumentach stoi „dnia wydania strony”; budowanie produkcyjne się przerywa |
 
-## Deployment
+Można je wpisać do pliku `.env` (wzór: `.env.example`). Sekretów tu nie ma.
 
-`integly.pl` is a static site on the RP server. Deployment belongs to the ansible repository (`/home/lukasz/ansible`): it takes a built artifact, never the dev server (D-11). Each page has its own HTML file (`/`, `/features/`, `/pricing/`), so the server needs no address rewriting.
+Poza produkcją tytuł zaczyna się od `[DEV]` albo `[STAGING]`, każda podstrona ma `noindex`, a mapy strony nie ma.
 
-## Fonts and licences
+## Trzy stany formularzy
 
-Sentient and Satoshi are stored in `src/assets/fonts/` (from Fontshare, ITF Free Font License), so the built site makes no requests to other servers.
+| `VITE_FORMS` | Co jest na stronie | Kiedy |
+|---|---|---|
+| `all` | zgłoszenie do testów i kontakt | trwają zapisy |
+| `contact` | sam kontakt; znikają przycisk „Zgłoś firmę do testów”, sekcja zapisów i słowa „Trwają zapisy” | po zakończeniu wyboru firm |
+| `none` | bez formularzy i bez przycisków do nich | tylko do prób: na produkcję potrzebna byłaby osobna wersja dokumentów, więc budowanie się przerywa |
+
+## Dokumenty
+
+Teksty stoją w `src/documents/` i to jest ich jedyne źródło. Budowanie samo robi z nich spis treści, kotwice, twarde spacje i datę. Numer wersji czyta z linii „Obowiązuje od [data wydania]. Wersja 1.” i dopisuje go do formularzy; core zapisuje go przy każdej wiadomości.
+
+Poprawka tekstu to zmiana pliku Markdown. **Od pierwszego wydania każda zmiana treści jest nową wersją:**
+
+1. Skopiować oba obowiązujące dokumenty, z ich datą, na osobne podstrony o stałym adresie. Podstrona to szkielet HTML i wpis w `build/pages.ts`.
+2. Zmienić teksty i wpisać w **obu** dokumentach ten sam nowy numer, także gdy zmienił się tylko jeden. Różne numery przerywają budowanie.
+3. Dodać w dokumentach odnośniki do poprzedniej wersji.
+4. Zbudować stronę z nową datą w `VITE_DOCUMENTS_DATE`.
+
+Dane firmy stoją w ostatnim punkcie obu dokumentów i muszą być takie same co do znaku. Kotwice `#dane-administratora` i `#dane-uslugodawcy` się nie zmieniają, bo prowadzą do nich odnośniki.
+
+## Kiedy budowanie się przerywa
+
+Gdy brakuje zmiennej albo ma złą wartość, dokumenty mają różne numery lub dane firmy, w HTML został znacznik (`{{…}}`, `[SIP-…]`, `[data wydania]`) albo styl lub skrypt, którego zabrania polityka CSP. Komunikat mówi, co poprawić.
+
+## Wydanie
+
+Wydaje sesja Ansible, z karty wydania w projekcie: `platform-docs/projects/2026-12-24-p1-strona-integly-pl-i-zapisy-do-testow/23-analysis-wydanie.md`. Na serwer trafia zbudowany katalog, nigdy serwer deweloperski:
+
+```bash
+VITE_APP_ENV=production VITE_FORMS=all VITE_DOCUMENTS_DATE=RRRR-MM-DD npm run build
+```
+
+## Licencje
+
+Krój Onest: licencja OFL, `src/assets/fonts/OFL-Onest.txt`. Obrazy i filmy paczek są własne.
