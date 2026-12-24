@@ -1,3 +1,4 @@
+import { plural } from '../polish'
 import type { Failure } from './client'
 import { HAS_BETA, type Topic } from './rules'
 
@@ -13,7 +14,8 @@ export function formatSentAt(date: Date): string {
   return `${parts.day}\u00a0${parts.month} ${parts.year}, ${parts.hour}:${parts.minute}`
 }
 
-const MINUTE = 60_000, DAY = 86_400_000
+const MINUTE = 60_000
+const DAY = 24 * 60 * MINUTE
 
 /** Pora następnej wysyłki po limicie, czasu polskiego: „po 19:40” albo „jutro po 7:40”. Pusty tekst, gdy to później niż jutro. */
 export function formatRetryTime(date: Date, now: Date): string {
@@ -27,9 +29,7 @@ export function formatRetryTime(date: Date, now: Date): string {
 
 /** „Do poprawy: 3 pola”. */
 export function correctionsText(count: number): string {
-  if (!count) return 'Pola poprawione'
-  const ones = count % 10, tens = count % 100
-  return `Do poprawy: ${count} ${count === 1 ? 'pole' : ones > 1 && ones < 5 && (tens < 12 || tens > 14) ? 'pola' : 'pól'}`
+  return count ? `Do poprawy: ${count} ${plural(count, 'pole', 'pola', 'pól')}` : 'Pola poprawione'
 }
 
 /** title: nie zapisano; unconfirmed: nie wiadomo, czy zapisano. */

@@ -2,8 +2,9 @@ import phoneMp4 from '../../assets/video/parcels-phone.mp4'
 import phoneWebm from '../../assets/video/parcels-phone.webm'
 import wideMp4 from '../../assets/video/parcels.mp4'
 import wideWebm from '../../assets/video/parcels.webm'
-import { channelLabel, formatAmount, formatNumber, formatTime, nextOrder, ordersWord, summarize, today, type Order } from '../demo-data'
-import { element } from '../element'
+import { channelLabel, formatAmount, formatTime, nextOrder, ordersWord, summarize, today, type Order } from '../demo-data'
+import { createElement } from '../create-element'
+import { formatNumber } from '../polish'
 import type { Scene } from './scene'
 
 const ROWS = 4
@@ -30,14 +31,14 @@ export function createParcels(scene: HTMLElement): Scene {
 
   // ten sam zapis tworzy budowanie (build/first-orders.ts)
   function orderElement(order: Order): HTMLElement {
-    const created = element('div', 'order')
-    const middle = element('div')
-    created.append(element('time', '', formatTime(order)), middle, element('span', 'amount', formatAmount(order.amount)))
-    middle.append(element('b', '', order.company), element('small', '', channelLabel(order.channel)))
+    const created = createElement('div', 'order')
+    const middle = createElement('div')
+    created.append(createElement('time', '', formatTime(order)), middle, createElement('span', 'amount', formatAmount(order.amount)))
+    middle.append(createElement('b', '', order.company), createElement('small', '', channelLabel(order.channel)))
     return created
   }
   function rowElement(order: Order, index = 0): HTMLElement {
-    const row = element('li')
+    const row = createElement('li')
     row.style.setProperty('--row-index', String(index))
     row.append(orderElement(order))
     return row

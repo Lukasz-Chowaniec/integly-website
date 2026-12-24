@@ -1,6 +1,7 @@
-import { element } from './element'
+import { createElement } from './create-element'
+import { EASING } from './motion'
 
-const TIMING: KeyframeAnimationOptions = { duration: 700, easing: 'cubic-bezier(.7, 0, .15, 1)', fill: 'both' }
+const TIMING: KeyframeAnimationOptions = { duration: 700, easing: EASING, fill: 'both' }
 
 /** Zmiana liczby: cyfry, które się różnią, przewijają się w dół, pozostałe stoją. W spoczynku liczba jest zwykłym tekstem. */
 export function setAnimatedNumber(target: HTMLElement, text: string, motion: boolean): void {
@@ -22,9 +23,9 @@ export function setAnimatedNumber(target: HTMLElement, text: string, motion: boo
       pieces.append(character)
       return
     }
-    const digit = element('span', 'digit')
-    const next = element('span', '', character)
-    const old = element('s', '', before)
+    const digit = createElement('span', 'digit')
+    const next = createElement('span', '', character)
+    const old = createElement('s', '', before)
     old.setAttribute('aria-hidden', 'true')
     digit.append(next, old)
     incoming.push(next)

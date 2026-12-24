@@ -3,6 +3,8 @@
   zgodności pilnuje wspólna lista przykładów tests/fixtures/field-examples.json.
 */
 
+import { formatNumber } from '../polish'
+
 export type Topic = 'beta_test' | 'contact'
 
 /** Bez zapisów do testów ich pola, reguły i zdania nie trafiają do skryptów strony. */
@@ -17,8 +19,6 @@ export const TOPIC_FIELDS: Record<Topic, readonly string[]> = {
 }
 
 export const MESSAGE_LIMIT = 2000
-
-export const formatNumber = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0')
 
 interface Rule {
   missing: string

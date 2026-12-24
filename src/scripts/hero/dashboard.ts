@@ -1,10 +1,11 @@
 import { setAnimatedNumber } from '../animated-number'
-import { averages, channelLabel, channelName, CHANNELS, formatAmount, formatNumber, formatTime, isInTests, nextOrder, NOW, ordersWord, summarize, today, type ChannelId, type Order } from '../demo-data'
-import { element } from '../element'
+import { averages, channelLabel, channelName, CHANNELS, formatAmount, formatTime, isInTests, nextOrder, NOW, ordersWord, summarize, today, type ChannelId, type Order } from '../demo-data'
+import { createElement } from '../create-element'
+import { EASING } from '../motion'
+import { formatNumber } from '../polish'
 import type { Scene, Stage } from './scene'
 
 const DURATION = 700
-const EASING = 'cubic-bezier(.7, 0, .15, 1)'
 const ROWS = 8
 const NOW_HOUR = NOW.hour
 
@@ -87,23 +88,23 @@ export function createDashboard(scene: HTMLElement, stage: Stage): Scene {
   let fullTotal = ''
   let scale = 1
   const hours = averages.map((average, hour) => {
-    const item = element('i', hour === NOW_HOUR ? 'is-now' : '')
-    const bar = element('b')
-    item.append(element('u'), bar)
+    const item = createElement('i', hour === NOW_HOUR ? 'is-now' : '')
+    const bar = createElement('b')
+    item.append(createElement('u'), bar)
     bars.append(item)
     return { item, bar, average }
   })
   const now = hours[NOW_HOUR]
-  const falling = element('s')
+  const falling = createElement('s')
   now.item.append(falling)
   const channels = CHANNELS.map((channel) => {
-    const item = element('li', 'dashboard__share')
-    const name = element('span', 'name', channel.name)
-    const orders = element('span', 'count')
-    const value = element('span', 'value')
-    const number = element('span')
-    const word = element('span', 'reader-only')
-    if (channel.inTests) name.append(' ', element('small', '', 'w testach'))
+    const item = createElement('li', 'dashboard__share')
+    const name = createElement('span', 'name', channel.name)
+    const orders = createElement('span', 'count')
+    const value = createElement('span', 'value')
+    const number = createElement('span')
+    const word = createElement('span', 'reader-only')
+    if (channel.inTests) name.append(' ', createElement('small', '', 'w testach'))
     orders.append(number, word)
     item.append(name, ' ', orders, ' ', value)
     shares.append(item)
@@ -135,11 +136,11 @@ export function createDashboard(scene: HTMLElement, stage: Stage): Scene {
   }
 
   function rowElement(order: Order, tag: 'li' | 'div'): HTMLElement {
-    const row = element(tag, 'dashboard__row')
+    const row = createElement(tag, 'dashboard__row')
     const name = channelName(order.channel)
-    const channel = element('span', 'channel', name)
-    if (isInTests(order.channel)) channel.append(element('small', '', channelLabel(order.channel).slice(name.length))) // na komputerze dopisek stoi obok, w polu kanałów
-    row.append(element('span', 'time', formatTime(order)), ' ', element('span', 'company', order.company), ' ', channel, ' ', element('span', 'value', formatAmount(order.amount)))
+    const channel = createElement('span', 'channel', name)
+    if (isInTests(order.channel)) channel.append(createElement('small', '', channelLabel(order.channel).slice(name.length))) // na komputerze dopisek stoi obok, w polu kanałów
+    row.append(createElement('span', 'time', formatTime(order)), ' ', createElement('span', 'company', order.company), ' ', channel, ' ', createElement('span', 'value', formatAmount(order.amount)))
     return row
   }
   /** Po zsunięciu zostaje osiem wierszy na liście i jeden na pasku. */

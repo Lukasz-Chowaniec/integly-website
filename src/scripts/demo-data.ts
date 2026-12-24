@@ -6,6 +6,8 @@
   Z modułu korzysta też budowanie (build/first-orders.ts), więc nie może on zależeć od przeglądarki.
 */
 
+import { formatNumber, plural } from './polish.ts'
+
 export type ChannelId = 'allegro' | 'shoper' | 'shopleo'
 
 export interface Channel {
@@ -187,20 +189,8 @@ export function channelLabel(id: ChannelId): string {
   return channelName(id) + (isInTests(id) ? `, w${NBSP}testach` : '')
 }
 
-/** Forma rzeczownika po liczbie: plural(1053, 'zamówienie', 'zamówienia', 'zamówień') → „zamówienia” */
-export function plural(n: number, one: string, few: string, many: string): string {
-  const unit = n % 10
-  const tens = n % 100
-  return n === 1 ? one : unit >= 2 && unit <= 4 && (tens < 12 || tens > 14) ? few : many
-}
-
 export function ordersWord(n: number): string {
   return plural(n, 'zamówienie', 'zamówienia', 'zamówień')
-}
-
-/** 1053 → „1 053” z twardą spacją */
-export function formatNumber(n: number): string {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP)
 }
 
 /** 128400 → „1 284,00 zł”; bez groszy: „1 284 zł” */

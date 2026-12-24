@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as demo from '../../src/scripts/demo-data'
+import { formatNumber } from '../../src/scripts/polish'
 
 beforeEach(() => demo.restart())
 
@@ -54,8 +55,8 @@ describe('dane przykładowe', () => {
   })
 
   it('liczby, kwoty i słowa mają polski zapis', () => {
-    expect(demo.formatNumber(1053)).toBe('1\u00a0053')
-    expect(demo.formatNumber(999)).toBe('999')
+    expect(formatNumber(1053)).toBe('1\u00a0053')
+    expect(formatNumber(999)).toBe('999')
     expect(demo.formatAmount(128400)).toBe('1\u00a0284,00\u00a0zł')
     expect(demo.formatAmount(32407692, true)).toBe('324\u00a0077\u00a0zł')
     expect(demo.formatTime({ hour: 9, minute: 5 })).toBe('09:05')

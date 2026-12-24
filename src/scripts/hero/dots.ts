@@ -1,4 +1,6 @@
-import { averages, channelLabel, CHANNELS, formatAmount, formatNumber, formatTime, isInTests, nextOrder, NOW, ordersWord, today, type Order, type Summary } from '../demo-data'
+import { averages, channelLabel, CHANNELS, formatAmount, formatTime, isInTests, nextOrder, NOW, ordersWord, today, type Order, type Summary } from '../demo-data'
+import { createElement } from '../create-element'
+import { formatNumber } from '../polish'
 import type { Box, Scene, Stage } from './scene'
 
 const NOW_HOUR = NOW.hour
@@ -217,18 +219,15 @@ export function createDots(scene: HTMLElement, stage: Stage): Scene {
   }
 
   /* ---------- oś godzin ---------- */
-  const nowOnAxis = document.createElement('span')
-  const pointedOnAxis = document.createElement('span')
-  nowOnAxis.className = 'is-now'
-  pointedOnAxis.className = 'is-pointed'
+  const nowOnAxis = createElement('span', 'is-now')
+  const pointedOnAxis = createElement('span', 'is-pointed')
   const fullHour = (hour: number) => formatTime({ hour, minute: 0 })
   const putOnAxis = (label: HTMLElement, hour: number) => setPixels(label, '--x', (layout.x[hour] - layout.left) / layout.dpr)
   function layOutAxis(): void {
     axis.textContent = ''
     for (let hour = layout.from; hour <= layout.to; hour += 3) {
       if (Math.abs(hour - NOW_HOUR) < 2) continue // bieżąca chwila stoi obok i jest ważniejsza
-      const label = document.createElement('span')
-      label.textContent = (layout.from && hour === layout.from ? `od${NBSP}` : '') + fullHour(hour)
+      const label = createElement('span', '', (layout.from && hour === layout.from ? `od${NBSP}` : '') + fullHour(hour))
       putOnAxis(label, hour)
       axis.append(label)
     }
@@ -408,11 +407,8 @@ export function createDots(scene: HTMLElement, stage: Stage): Scene {
     callout.textContent = '' // treść na próbę była tylko do zmierzenia
   }
   function describe(order: Pick<Order, 'channel' | 'amount'>): void {
-    const title = document.createElement('b')
-    const details = document.createElement('span')
-    title.textContent = 'Nowe zamówienie'
-    details.textContent = channelLabel(order.channel) + (isInTests(order.channel) ? '' : ` · ${formatAmount(order.amount)}`)
-    callout.replaceChildren(title, details)
+    const details = channelLabel(order.channel) + (isInTests(order.channel) ? '' : ` · ${formatAmount(order.amount)}`)
+    callout.replaceChildren(createElement('b', '', 'Nowe zamówienie'), createElement('span', '', details))
   }
   function placeCallout(order: Order): void {
     describe(order)
@@ -573,7 +569,7 @@ export function createDots(scene: HTMLElement, stage: Stage): Scene {
     if (hours.children.length !== layout.to - layout.from + 1) {
       hours.textContent = ''
       for (let hour = layout.from; hour <= layout.to; hour++) {
-        const button = document.createElement('button')
+        const button = createElement('button')
         button.type = 'button'
         button.setAttribute('data-hour', String(hour))
         button.tabIndex = hour === NOW_HOUR ? 0 : -1 // jeden przystanek klawisza Tab, dalej strzałki

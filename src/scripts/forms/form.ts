@@ -1,6 +1,9 @@
+import { createElement } from '../create-element'
+import { EASING, reducedMotion } from '../motion'
+import { formatNumber } from '../polish'
 import { buildMessage, sendMessage, type Failure, type FieldValue, type Outcome, type Saved } from './client'
 import { correctionsText, failureText, formatSentAt } from './messages'
-import { formatNumber, HAS_BETA, MESSAGE_LIMIT, reasonFor, type Topic } from './rules'
+import { HAS_BETA, MESSAGE_LIMIT, reasonFor, type Topic } from './rules'
 
 /*
   Karta z formularzem: sprawdzanie pól, wysyłka i jej wynik. Obsługuje każdą sekcję z data-view, czyli zgłoszenie do testów i kontakt.
@@ -11,8 +14,6 @@ import { formatNumber, HAS_BETA, MESSAGE_LIMIT, reasonFor, type Topic } from './
 
 type View = 'form' | 'failure' | 'receipt'
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-
-const EASING = 'cubic-bezier(.7, 0, .15, 1)'
 
 function find<T extends Element = HTMLElement>(root: ParentNode, selector: string): T {
   const element = root.querySelector<T>(selector)
@@ -30,7 +31,6 @@ function createAttemptId(): string {
 export function startForms(): void {
   const wide = window.matchMedia('(min-width: 1000px)')
   const touch = window.matchMedia('(pointer: coarse)')
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const hasMotion = () => !reducedMotion.matches
   const header = find(document, '.header')
   let printedSection: HTMLElement | null = null // sekcja, której przycisk „Wydrukuj” wybrano; bez niego drukują się wszystkie potwierdzenia
@@ -95,9 +95,10 @@ export function startForms(): void {
       errorSummary.setAttribute('aria-label', text)
       find(errorSummary, '.errors__count').textContent = text
       find(errorSummary, '.errors__list').replaceChildren(...toCorrect.map((name) => {
-        const item = document.createElement('li'), link = document.createElement('a'), element = errorElements[name]
+        const element = errorElements[name]
+        const item = createElement('li')
+        const link = createElement('a', '', labelOf(element.parentElement as HTMLElement))
         link.href = `#${element.id.replace('-error', '')}`
-        link.textContent = labelOf(element.parentElement as HTMLElement)
         item.classList.toggle('is-corrected', !element.textContent)
         item.append(link)
         return item
@@ -177,10 +178,8 @@ export function startForms(): void {
         // wybór pokazuje się napisem z karty; wartość, której na niej nie ma, zostaje taka, jaką oddał serwer
         const text = (Array.isArray(value) ? value : [value ?? '']).map((item) => optionText(target.name, item)).join(', ')
         if (!text) continue
-        const row = document.createElement('div'), term = document.createElement('dt'), description = document.createElement('dd')
-        term.textContent = labelOf(cell)
-        description.textContent = text
-        row.append(term, description)
+        const row = createElement('div')
+        row.append(createElement('dt', '', labelOf(cell)), createElement('dd', '', text))
         if (target instanceof HTMLTextAreaElement) row.className = 'is-wide'
         rows.push(row)
       }
@@ -332,7 +331,7 @@ export function startForms(): void {
       const target = event.target as HTMLElement
       if (event.key !== 'Enter' || !touch.matches || target.tagName !== 'INPUT') return
       event.preventDefault()
-      const reachable = (Array.from(fields) as HTMLElement[]).filter((item) => item.offsetParent && item.tabIndex >= 0 && (item as HTMLInputElement).type !== 'hidden')
+      const reachable = (Array.from(fields) as HTMLElement[]).filter((item) => item.offsetParent && item.tabIndex >= 0)
       reachable[reachable.indexOf(target) + 1].focus()
     })
     if (hasOtherIndustry) {
