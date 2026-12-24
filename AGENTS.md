@@ -17,7 +17,7 @@ Publiczna strona `integly.pl`: strona statyczna po polsku. Polecenia, zmienne i 
 
 ## Zasady
 
-- **Wygląd i teksty zaakceptował właściciel** na makiecie: `platform-docs/projects/2026-12-24-p1-strona-integly-pl-i-zapisy-do-testow/ui-makiety/etap-1-makieta/`. Zmiana wyglądu albo tekstu wymaga jego zgody. Trzy sceny otwarcia przełączają się same, po kolei, a nagłówek stoi.
+- **Wygląd i teksty zaakceptował właściciel** na makiecie: `platform-docs/ui-makiety/strona-integly-pl/`; świadome różnice opisują SIP-R48…SIP-R50 w decyzjach projektu. Zmiana wyglądu albo tekstu wymaga jego zgody. Trzy sceny otwarcia przełączają się same, po kolei, a nagłówek stoi.
 - **Jeden język:** polski. Nazwy w kodzie są angielskie, komentarze i adresy podstron polskie.
 - **Dane w widżetach są wymyślone** i każdy widżet ma podpis „Dane przykładowe”. Liczby scen i opłacalności wynikają z jednej listy zamówień w `src/scripts/demo-data.ts`; te, które stoją wprost w HTML, porównuje z nią test. Stan lampy i ceny kubka to osobne przykłady.
 - **Kanał pojawia się na stronie dopiero, gdy działa** albo jest naprawdę w testach; „w testach” znika, gdy działa dla każdego. Nazwy kanałów stoją zwykłym tekstem, bez logo.
