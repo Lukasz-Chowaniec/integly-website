@@ -295,7 +295,7 @@ test.describe('ogranicz ruch', () => {
       await open(page)
       expect((await page.locator('.scene-pause').boundingBox())!.width, `${width} px`).toBe(44)
       const label = (await page.locator('.scene-controls .sample-label').boundingBox())!
-      expect(label.x + label.width, `${width} px`).toBeLessThanOrEqual(width - 14)
+      expect(label.x + label.width, `${width} px`).toBeLessThanOrEqual(width - 20)
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBe(width)
     }
   })

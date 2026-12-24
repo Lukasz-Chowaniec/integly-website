@@ -209,7 +209,7 @@
 .dots__chart { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--axis-height); height: var(--chart-height, 176px); }
 .dots__axis { position: absolute; left: var(--margin); right: var(--margin); bottom: 0; height: var(--axis-height); padding-top: 10px; }
 .dots__hours { top: 0; bottom: calc(-1 * var(--axis-height)); }
-@media (max-width: 359.98px) { .scene-segment span { width: 34px; } } /* węższe odcinki, żeby pauza zachowała 44px */
+@media (max-width: 359.98px) { .scene-segment span { width: 31px; } } /* węższe odcinki, żeby pauza zachowała 44px, a podpis nie wyszedł za margines */
 @media (max-width: 374.98px) { .parcels .order b, .parcels .order .amount { font-size: 4.1vw; white-space: nowrap; } }
 @media (max-width: 349.98px) { .dots__summary { column-gap: 18px; } }
 
