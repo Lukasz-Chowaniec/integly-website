@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { expect, test as base, type Locator, type Page, type Route } from '@playwright/test'
@@ -11,6 +12,7 @@ import { expectAccessible as expectPageAccessible, expectNothingStored, watchPag
 
 const root = join(import.meta.dirname, '../..')
 const MESSAGES = '/website/v1/messages'
+const DOCUMENTS_VERSION = readFileSync(join(root, 'src/documents/polityka-prywatnosci.md'), 'utf8').match(/Wersja (\d+)\./)![1]
 const NBSP = '\u00a0'
 const SENT_AT = '2026-12-24T18:41:07Z'
 
@@ -40,6 +42,7 @@ interface Form {
   title: string
   failed: string
   unconfirmed: [title: string, reason: string]
+  /** Zarazem wzór wysyłki: listą są tylko kanały, reszta to teksty. Te same kształty ma GuestMessageFixture w testach core. */
   fields: Record<string, string | string[]>
   /** Podpisy i wartości na potwierdzeniu, w kolejności karty. */
   copy: [label: string, value: string][]
@@ -142,7 +145,7 @@ for (const id of IDS) {
       await submitButton(page, id).click()
       await expectReceipt(page, id)
       expect(received).toHaveLength(1)
-      expect(received[0]).toEqual({ topic: form.topic, attemptId: expect.stringMatching(/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/), documentsVersion: '1', fax: '', fields: { ...form.fields, ...(id === 'zgloszenie' ? { monthlyOrders: ['1 000–10 000'] } : {}) } })
+      expect(received[0]).toEqual({ topic: form.topic, attemptId: expect.stringMatching(/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/), documentsVersion: DOCUMENTS_VERSION, fax: '', fields: form.fields })
       await section(page, id).getByRole('button', { name: form.expand }).click()
       expect((await section(page, id).boundingBox())?.height).toBeCloseTo(height ?? 0, 0)
     })
@@ -182,7 +185,7 @@ for (const id of IDS) {
       await page.keyboard.press('Enter')
       await expect(receipt(page, id)).toBeFocused()
       expect(received).toHaveLength(1)
-      expect(received[0].fields).toEqual({ ...form.fields, ...(id === 'zgloszenie' ? { monthlyOrders: ['1 000–10 000'] } : {}) })
+      expect(received[0].fields).toEqual(form.fields)
       await reach(section(page, id).getByRole('button', { name: form.expand }))
       await page.keyboard.press('Enter')
       await expect(section(page, id).locator('[data-copy]')).toBeVisible()
@@ -269,8 +272,9 @@ for (const id of IDS) {
     const html = '<!DOCTYPE html><title>Błąd</title>', robots = 'Wysyłkę zatrzymała ochrona przed robotami.'
     const limit = (time: string) => `Osiągnięto limit wysyłek. Następna będzie możliwa ${time}.`
     const refusals: [string, Reply, string, string][] = [
-      ['201 bez numeru', { status: 201, json: { sentAt: SENT_AT, fields: { person: 'Anna' } } }, form.failed, ''],
-      ['201 z niepełną treścią', { status: 201, json: { number: form.number } }, form.failed, ''],
+      ['201 bez numeru', { status: 201, json: { sentAt: SENT_AT, fields: { person: 'Anna' } } }, ...form.unconfirmed],
+      ['201 z niepełną treścią', { status: 201, json: { number: form.number } }, ...form.unconfirmed],
+      ['201 ucięte w połowie', { status: 201, body: '{"number":"T-4K' }, ...form.unconfirmed],
       ['200', { status: 200, json: { number: form.number, sentAt: SENT_AT, fields: { person: 'Anna' } } }, form.failed, ''],
       ['403', { status: 403, json: { error: 'origin_refused' } }, form.failed, ''],
       ['404 z HTML', { status: 404, body: html }, form.failed, ''],
@@ -425,6 +429,18 @@ for (const id of IDS) {
     })
   })
 
+  test(`${id}: wydruk potwierdzenia nie ma pustej strony`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'tylko Chromium oddaje wydruk do sprawdzenia')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await serve(page, id)
+    await fill(page, id, { message: 'Proszę o kontakt w sprawie testów. '.repeat(id === 'kontakt' ? 20 : 3) }) // zgłoszenie ma piętnaście pól i z długą wiadomością naprawdę zajmuje dwie strony
+    await submitButton(page, id).click()
+    await expect(receipt(page, id)).toBeFocused()
+    const pdf = await page.pdf({ format: 'A4', margin: { top: '10mm', right: '10mm', bottom: '10mm', left: '10mm' } })
+    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
+  })
+
   /* ---------- dostępność w każdym stanie ---------- */
   for (const width of [390, 1440]) {
     test.describe(`${id}: axe, ${width} px`, () => {
@@ -529,6 +545,14 @@ test.describe('zgłoszenie: pola zależne', () => {
     expect(received[0].fields.industry).toBe('Moda')
   })
 
+  test('niewidoczne znaki ze schowka nie przeszkadzają i nie idą na serwer', async ({ page }) => {
+    const received = await serve(page, id)
+    await fill(page, id, { taxId: '\u202d1234563218\u202c', phone: '500\u00ad000\u00ad000', email: '\u202abiuro@example.com\u202c' })
+    await submitButton(page, id).click()
+    await expect(receipt(page, id)).toBeFocused()
+    expect(received[0].fields).toMatchObject({ taxId: '1234563218', phone: '500000000', email: 'biuro@example.com' })
+  })
+
   test('kod pocztowy sam dostaje kreskę, a kursor zostaje na miejscu', async ({ page }) => {
     const code = control(page, id, 'postalCode')
     await code.pressSequentially('43300')
@@ -552,6 +576,43 @@ test('po odświeżeniu strony następna wiadomość jest nową próbą', async (
     await page.reload()
   }
   expect(received[1].attemptId).not.toBe(received[0].attemptId)
+})
+
+test('długa wiadomość widać całą także po „wstecz” i po zmianie szerokości okna', async ({ page }) => {
+  const whole = () => page.locator('#kontakt textarea').evaluate((input) => input.clientHeight >= input.scrollHeight - 1)
+  const text = 'Dzień dobry, proszę o kontakt w sprawie testów. '.repeat(28)
+  await page.setViewportSize({ width: 800, height: 900 })
+  await control(page, 'kontakt', 'message').fill(text)
+  await expect.poll(whole).toBe(true)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(whole).toBe(true)
+  await page.goto('/polityka-prywatnosci/')
+  await page.goBack()
+  await expect(control(page, 'kontakt', 'message')).toHaveValue(text)
+  await expect.poll(whole).toBe(true)
+})
+
+/* ---------- skrypt, który nie doszedł ---------- */
+test.describe('bez pliku skryptu', () => {
+  for (const id of IDS) {
+    test(`${id}: Enter i przycisk niczego nie wysyłają, a wpisane dane zostają`, async ({ browser, baseURL }) => {
+      const context = await browser.newContext({ baseURL }), page = await context.newPage() // własna karta: zablokowany plik zgłosiłby strażnik
+      const posts: string[] = []
+      page.on('request', (request) => { if (request.method() !== 'GET') posts.push(request.url()) })
+      await page.route('**/*.js', (route) => route.abort())
+      await page.goto('/')
+      await control(page, id, 'person').fill('Anna Przykładowa')
+      await control(page, id, 'email').fill('biuro@example.com')
+      await control(page, id, 'message').fill('Dzień dobry')
+      await control(page, id, 'email').press('Enter')
+      await section(page, id).locator('.submit').click()
+      await page.waitForTimeout(500)
+      expect(posts).toEqual([])
+      await expect(page).toHaveURL('/')
+      await expect(control(page, id, 'message')).toHaveValue('Dzień dobry')
+      await context.close()
+    })
+  }
 })
 
 /* ---------- strona z samym kontaktem ---------- */

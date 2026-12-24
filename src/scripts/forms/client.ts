@@ -2,7 +2,7 @@ import { TOPIC_FIELDS, type Topic } from './rules'
 
 /*
   Wysyłka wiadomości i rozpoznanie odpowiedzi. Zapisano wyłącznie wtedy, gdy serwer odpowiedział 201 z numerem.
-  Brak odpowiedzi to osobny wynik: zapis mógł się udać, a ponowienie z tym samym attemptId niczego nie powieli.
+  Brak odpowiedzi i 201 z uszkodzoną treścią to osobny wynik: zapis mógł się udać, a ponowienie z tym samym attemptId niczego nie powieli.
 */
 
 const ADDRESS = '/website/v1/messages'
@@ -79,7 +79,7 @@ export function readAnswer({ status, retryAfter, body }: Answer, correctable: re
     const date = new Date(typeof sentAt === 'string' ? sentAt : NaN)
     const complete = typeof number === 'string' && number.trim() !== '' && !Number.isNaN(date.getTime())
       && isRecord(fields) && Object.keys(fields).length > 0 && Object.values(fields).every(isFieldValue)
-    return complete ? { kind: 'saved', number, sentAt: date, fields: fields as Record<string, FieldValue> } : { kind: 'failed' }
+    return complete ? { kind: 'saved', number, sentAt: date, fields: fields as Record<string, FieldValue> } : { kind: 'unconfirmed' }
   }
   if (status === 422 && answer.error === 'stopped') return { kind: 'stopped' }
   if (status === 422 && answer.error === 'invalid' && isRecord(answer.fields)) {

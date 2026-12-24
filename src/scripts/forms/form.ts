@@ -3,7 +3,7 @@ import { EASING, reducedMotion } from '../motion'
 import { formatNumber } from '../polish'
 import { buildMessage, sendMessage, type Failure, type FieldValue, type Outcome, type Saved } from './client'
 import { correctionsText, failureText, formatSentAt } from './messages'
-import { HAS_BETA, MESSAGE_LIMIT, reasonFor, type Topic } from './rules'
+import { clean, HAS_BETA, MESSAGE_LIMIT, reasonFor, type Topic } from './rules'
 
 /*
   Karta z formularzem: sprawdzanie pól, wysyłka i jej wynik. Obsługuje każdą sekcję z data-view, czyli zgłoszenie do testów i kontakt.
@@ -57,8 +57,11 @@ export function startForms(): void {
     const field = (name: string) => fields.namedItem(name) as Control | RadioNodeList
     const control = (name: string) => field(name) as Control
     const options = (name: string) => Array.from(field(name) as RadioNodeList) as HTMLInputElement[]
+    /** Wartość do sprawdzenia i wysyłki. Lista jest tylko przy polach wielokrotnego wyboru; jeden wybór z kilku to zwykły tekst. */
     function valueOf(name: string): string | string[] {
-      return field(name) instanceof RadioNodeList ? options(name).filter((option) => option.checked).map((option) => option.value) : control(name).value.trim()
+      if (!(field(name) instanceof RadioNodeList)) return clean(name, control(name).value)
+      const chosen = options(name).filter((option) => option.checked).map((option) => option.value)
+      return options(name)[0].type === 'radio' ? (chosen[0] ?? '') : chosen
     }
     function errorOf(name: string): string {
       const target = field(name)
@@ -139,6 +142,7 @@ export function startForms(): void {
     function changeCard(view: View): void {
       const before = card.getBoundingClientRect(), white = '0 0 0 100vmax #fff'
       showView(view)
+      if (view === 'form') fitMessage(messageInput) // szerokość okna mogła się zmienić, gdy pola były schowane
       // na telefonie karta zwija się od góry, a przycisk zostaje pod palcem, chyba że zdanie o awarii schowałoby się wtedy pod nagłówkiem strony
       if (view === 'failure' && !wide.matches) {
         const underHeader = find(card, '.failure').getBoundingClientRect().top - header.getBoundingClientRect().bottom
@@ -244,6 +248,7 @@ export function startForms(): void {
       )
       void sendMessage(message, Object.keys(errorElements)).then(showOutcome)
     })
+    submitButton.type = 'submit' // w HTML przycisk niczego nie wysyła, więc bez skryptu wpisane dane nigdzie nie wychodzą i zostają na karcie
     find(card, '[data-back]').addEventListener('click', () => {
       setSubmitText(firstSubmitText)
       changeCard('form')
@@ -295,11 +300,14 @@ export function startForms(): void {
       caret += caret > 2 ? 1 : 0
       input.setSelectionRange(caret, caret)
     }
+    /** Pole wiadomości rośnie z treścią; tam, gdzie nie robi tego arkusz, wysokość liczy skrypt. */
+    function fitMessage(input: HTMLTextAreaElement): void {
+      if (CSS.supports('field-sizing', 'content') || !input.offsetParent) return // schowanego pola nie da się zmierzyć
+      input.style.height = 'auto'
+      input.style.height = `${input.scrollHeight}px`
+    }
     function measureMessage(input: HTMLTextAreaElement): void {
-      if (!CSS.supports('field-sizing', 'content')) {
-        input.style.height = 'auto'
-        input.style.height = `${input.scrollHeight}px`
-      }
+      fitMessage(input)
       const { length } = input.value
       find(errorElements.message.parentElement as HTMLElement, '.counter').textContent = length < MESSAGE_LIMIT - 200 ? '' : `${formatNumber(length)} z ${formatNumber(MESSAGE_LIMIT)} znaków`
     }
@@ -333,6 +341,14 @@ export function startForms(): void {
       event.preventDefault()
       const reachable = (Array.from(fields) as HTMLElement[]).filter((item) => item.offsetParent && item.tabIndex >= 0)
       reachable[reachable.indexOf(target) + 1].focus()
+    })
+    const messageInput = control('message') as HTMLTextAreaElement
+    let width = window.innerWidth
+    window.addEventListener('pageshow', () => measureMessage(messageInput)) // po „wstecz” treść wraca bez zdarzenia input
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === width) return // na telefonie wysokość okna zmienia też pasek adresu i klawiatura
+      width = window.innerWidth
+      fitMessage(messageInput)
     })
     if (hasOtherIndustry) {
       toggleOtherIndustry()

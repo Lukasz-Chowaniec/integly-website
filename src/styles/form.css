@@ -229,7 +229,8 @@
   [data-printing] .logo { padding: 0; }
   [data-printing][data-view], [data-printing] .receipt { display: block; min-height: 0; padding: 0; background: none; color: #000; }
   [data-printing] [data-printing] > * { display: block; min-height: 0; }
-  [data-printing] .receipt__content { position: static; padding: 0; }
+  [data-printing][data-printing][data-view] > * { min-height: 0; } /* silniej niż wysokość formularza z ekranu, która dokładała pustą stronę */
+  [data-printing] .receipt__content { position: static; min-height: 0; padding: 0; }
   [data-printing] .receipt h3 { margin: 28pt 0 0; padding: 0; font-size: 22pt; }
   [data-printing] .receipt__caption { display: block; margin-top: 14pt; padding: 8pt 0 0; font-size: 9.5pt; }
   [data-printing] .receipt__caption span + span::before { content: '· '; }

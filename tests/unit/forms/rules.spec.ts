@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { MESSAGE_LIMIT, reasonFor, RULES, TOPIC_FIELDS } from '../../../src/scripts/forms/rules'
+import { clean, MESSAGE_LIMIT, reasonFor, RULES, TOPIC_FIELDS } from '../../../src/scripts/forms/rules'
 
 /** Kopia listy z core (tests/Fixtures/GuestMessages/field-examples.json): te same przykłady sprawdza serwer. */
 type Examples = Record<string, { accepted: [typed: string, saved: string][]; refused: [typed: string, reason: string][] }>
@@ -30,9 +30,25 @@ describe('brak wartości', () => {
   })
   it('listy wyboru', () => {
     expect(reasonFor('channels', [], true)).toBe('Nie wybrano kanału sprzedaży')
-    expect(reasonFor('monthlyOrders', [], true)).toBe('Nie wybrano liczby zamówień')
+    expect(reasonFor('monthlyOrders', '', true)).toBe('Nie wybrano liczby zamówień')
     expect(reasonFor('channels', ['Allegro'], true)).toBe('')
   })
+})
+
+describe('niewidoczne znaki ze schowka', () => {
+  it.each([
+    ['phone', '\u202d500 000 000\u202c', '500 000 000'], ['phone', '500\u00ad000\u00ad000', '500000000'],
+    ['taxId', '1234563218\u0085', '1234563218'], ['taxId', '\u200b1234563218', '1234563218'],
+    ['email', '\u202aanna@example.com\u202c', 'anna@example.com'], ['website', ' a.pl\u200b ', 'a.pl'],
+  ])('%s: %j', (name, pasted, cleaned) => {
+    expect(clean(name, pasted)).toBe(cleaned)
+    expect(reasonFor(name, cleaned, true)).toBe('')
+  })
+  it('tabulator nadal rozdziela dwa adresy', () => {
+    expect(clean('website', 'a.pl\tb.pl')).toBe('a.pl\tb.pl')
+    expect(reasonFor('email', clean('email', 'a@b.pl\tc@d.pl'), true)).toBe('Adres e-mail jest nieprawidłowy')
+  })
+  it('w zwykłym tekście zostają, bo łączą emoji', () => expect(clean('message', ' 👩‍💻 ')).toBe('👩‍💻'))
 })
 
 describe('długość wiadomości', () => {

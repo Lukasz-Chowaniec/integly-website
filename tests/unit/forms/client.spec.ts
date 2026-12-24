@@ -15,19 +15,26 @@ describe('rozpoznanie odpowiedzi: zapisano', () => {
   })
 })
 
+describe('rozpoznanie odpowiedzi: 201 z uszkodzoną treścią', () => {
+  // serwer mógł już zapisać, więc strona nie mówi ani „wysłano”, ani „nie udało się”
+  const cases: [string, unknown][] = [
+    ['201 bez numeru', { ...SAVED, number: undefined }],
+    ['201 z pustym numerem', { ...SAVED, number: ' ' }],
+    ['201 z numerem, który nie jest tekstem', { ...SAVED, number: 5 }],
+    ['201 bez chwili zapisania', { ...SAVED, sentAt: undefined }],
+    ['201 z chwilą, której nie da się odczytać', { ...SAVED, sentAt: 'wczoraj' }],
+    ['201 bez pól', { ...SAVED, fields: undefined }],
+    ['201 z pustą listą pól', { ...SAVED, fields: {} }],
+    ['201 z polem, które nie jest tekstem', { ...SAVED, fields: { company: 7 } }],
+    ['201 ucięte w połowie', JSON.stringify(SAVED).slice(0, 60)],
+    ['201 z HTML', HTML],
+    ['201 z pustą treścią', ''],
+  ]
+  it.each(cases)('%s: brak potwierdzenia', (_, body) => expect(read(201, body)).toEqual({ kind: 'unconfirmed' }))
+})
+
 describe('rozpoznanie odpowiedzi: zwykła awaria', () => {
   const cases: [string, number, unknown][] = [
-    ['201 bez numeru', 201, { ...SAVED, number: undefined }],
-    ['201 z pustym numerem', 201, { ...SAVED, number: ' ' }],
-    ['201 z numerem, który nie jest tekstem', 201, { ...SAVED, number: 5 }],
-    ['201 bez chwili zapisania', 201, { ...SAVED, sentAt: undefined }],
-    ['201 z chwilą, której nie da się odczytać', 201, { ...SAVED, sentAt: 'wczoraj' }],
-    ['201 bez pól', 201, { ...SAVED, fields: undefined }],
-    ['201 z pustą listą pól', 201, { ...SAVED, fields: {} }],
-    ['201 z polem, które nie jest tekstem', 201, { ...SAVED, fields: { company: 7 } }],
-    ['201 ucięte w połowie', 201, JSON.stringify(SAVED).slice(0, 60)],
-    ['201 z HTML', 201, HTML],
-    ['201 z pustą treścią', 201, ''],
     ['200, nawet z numerem', 200, SAVED],
     ['204', 204, ''],
     ['403', 403, { error: 'origin_refused' }],

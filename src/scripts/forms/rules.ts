@@ -74,6 +74,16 @@ export const RULES: Record<string, Rule> = {
   },
 }
 
+const ONE_LINE = ['taxId', 'phone', 'email', 'website']
+
+/**
+ * Wartość bez odstępów na brzegach, a w numerach i adresach także bez niewidocznych znaków, które przychodzą ze schowka, np. znaków kierunku pisma:
+ * gość ich nie widzi, więc nie zrozumiałby odmowy. Tabulator i podział wiersza zostają, bo rozdzielają dwa adresy.
+ */
+export function clean(name: string, value: string): string {
+  return (ONE_LINE.includes(name) ? value.replace(/(?![\t\n\r])[\p{Cc}\p{Cf}]/gu, '') : value).trim()
+}
+
 /** Zdanie pod polem albo pusty tekst, gdy wartość jest dobra. */
 export function reasonFor(name: string, value: string | readonly string[], required: boolean): string {
   const rule = RULES[name]
