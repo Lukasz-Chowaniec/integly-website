@@ -5,6 +5,9 @@ import { join, relative } from 'node:path'
 const REPOSITORY = join(import.meta.dirname, '../../..')
 const COPIED = ['404.html', 'build', 'index.html', 'package.json', 'polityka-prywatnosci', 'public', 'src', 'vite.config.ts', 'zasady-zgloszen']
 
+/** Numer wersji z obowiązujących dokumentów; testy nie wpisują go na stałe, bo rośnie z każdą zmianą tekstu. */
+export const DOCUMENTS_VERSION = readFileSync(join(REPOSITORY, 'src/documents/polityka-prywatnosci.md'), 'utf8').match(/Wersja (\d+)\./)![1]
+
 export interface BuiltSite {
   /** kod wyjścia polecenia; 0 znaczy udane budowanie */
   code: number

@@ -31,7 +31,10 @@ export default defineConfig({
     url: baseURL,
     env: {
       SITE_DIST: process.env.SITE_DIST ?? join(import.meta.dirname, '.cache/e2e'),
+      // wszystkie zmienne wprost, żeby ustawienia wydania z pliku .env nie zmieniały wyniku testów
       VITE_FORMS: 'all',
+      VITE_APP_ENV: 'development',
+      VITE_DOCUMENTS_DATE: '',
       // testy podstawiają odpowiedzi core w przeglądarce; gdyby któryś zapomniał, zapytanie i tak nie dojdzie do prawdziwego
       CORE_ORIGIN: 'http://127.0.0.1:9',
     },

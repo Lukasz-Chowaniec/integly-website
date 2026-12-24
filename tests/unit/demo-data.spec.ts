@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as demo from '../../src/scripts/demo-data'
 import { formatNumber } from '../../src/scripts/polish'
@@ -22,6 +24,18 @@ describe('dane przykładowe', () => {
   it('zaczynają się zawsze od tych samych liczb', () => {
     expect(demo.summarize(demo.today)).toEqual({ orders: 1045, amount: 32407692 })
     expect(demo.averages).toHaveLength(24)
+  })
+
+  it('zgadzają się z liczbami wpisanymi w HTML', () => {
+    const partial = (name: string) => readFileSync(join(import.meta.dirname, `../../src/partials/${name}.html`), 'utf8').replaceAll('&nbsp;', '\u00a0')
+    const { orders, amount } = demo.summarize(demo.today)
+    expect(partial('hero')).toContain(`<b data-orders>${formatNumber(orders)}</b> <span data-orders-word>${demo.ordersWord(orders)}</span>`)
+    expect(partial('hero')).toContain(`<b data-amount>${demo.formatAmount(amount, true)}</b>`)
+    // opłacalność: sprzedaż na Allegro bez VAT 23%, z niej 61% kosztu towaru i 14% opłat; te same udziały mają kropki obok
+    const sales = Math.round(demo.summarize(demo.today.filter((order) => order.channel === 'allegro')).amount / 1.23 / 100)
+    const cost = Math.round(sales * 0.61), fees = Math.round(sales * 0.14)
+    const shown = [...partial('features').matchAll(/<dd>([\d\u00a0]+)\u00a0zł<\/dd>/g)].map(([, value]) => value)
+    expect(shown).toEqual([sales, cost, fees, sales - cost - fees].map(formatNumber))
   })
 
   it('są takie same przy każdym otwarciu strony', async () => {

@@ -34,7 +34,9 @@ const cells = (line: string) => line.replace(/^\s*\|/, '').replace(/\|\s*$/, '')
 const isTable = (line: string) => /^\s*\|/.test(line)
 const isItem = (line: string) => /^\s*([-*]|\d+[.)]) /.test(line)
 const isContinued = (line: string) => /^\s{2,}\S/.test(line)
-const isBlockStart = (line: string) => line.startsWith('#') || isTable(line) || isItem(line)
+/** Zapisy Markdown i HTML, których strona nie obsługuje, więc gość zobaczyłby je jako zwykłe znaki: komentarz, cytat, linia i blok kodu. */
+const isUnknown = (line: string) => /^\s*(<!--|>|-{3,}\s*$|\*{3,}\s*$|```)/.test(line)
+const isBlockStart = (line: string) => line.startsWith('#') || isTable(line) || isItem(line) || isUnknown(line)
 
 function table(lines: string[]): string {
   const [head, , ...rows] = lines.map(cells)
@@ -69,6 +71,8 @@ export function renderDocument(source: string, date: string | null): RenderedDoc
   const lines = source.replace(/^---\n[\s\S]*?\n---\n/, '')
     .replace(/\[data wydania\](\.?)/g, (_, dot: string) => (date ? effectiveDate(date) : effectiveDate(date) + dot)) // kropka po „r.” kończy też zdanie
     .split('\n')
+  const blank = lines.join('\n').match(/\[[^\]]*\](?!\()/)?.[0]
+  if (blank) throw new Error(`W dokumencie zostało pole do uzupełnienia „${blank}”. Wpisz w jego miejsce tekst.`)
   const html: string[] = []
   const headings: { id: string; number: string; name: string }[] = []
   let version = ''

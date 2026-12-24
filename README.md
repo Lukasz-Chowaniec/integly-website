@@ -33,7 +33,7 @@ Poza produkcją tytuł zaczyna się od `[DEV]` albo `[STAGING]`, każda podstron
 | `VITE_FORMS` | Co jest na stronie | Kiedy |
 |---|---|---|
 | `all` | zgłoszenie do testów i kontakt | trwają zapisy |
-| `contact` | sam kontakt; znikają przycisk „Zgłoś firmę do testów”, sekcja zapisów i słowa „Trwają zapisy” | po zakończeniu wyboru firm |
+| `contact` | sam kontakt; znikają przycisk „Zgłoś firmę do testów”, sekcja zapisów i słowa „Trwają zapisy” | po zakończeniu wyboru firm; najpierw trzeba przejrzeć oba dokumenty, bo opisują formularz zgłoszenia, i wydać ich nową wersję z tekstem od właściciela |
 | `none` | bez formularzy i bez przycisków do nich | tylko do prób: na produkcję potrzebna byłaby osobna wersja dokumentów, więc budowanie się przerywa |
 
 ## Dokumenty
@@ -42,7 +42,7 @@ Teksty stoją w `src/documents/` i to jest ich jedyne źródło. Budowanie samo 
 
 Poprawka tekstu to zmiana pliku Markdown. **Od pierwszego wydania każda zmiana treści jest nową wersją:**
 
-1. Skopiować oba obowiązujące dokumenty, z ich datą, na osobne podstrony o stałym adresie. Podstrona to szkielet HTML i wpis w `build/pages.ts`.
+1. Zachować oba obowiązujące dokumenty, z ich datą i numerem, na osobnych podstronach o stałym adresie, np. `/polityka-prywatnosci/1/`. Podstrona to szkielet HTML i wpis w `build/pages.ts`. Do szkieletu wkleja się gotowe `<main>` z podstrony, która jest teraz wydana (z serwera albo z `dist/` tamtego wydania); plik Markdown się do tego nie nadaje, bo budowanie wpisałoby w nim nową datę.
 2. Zmienić teksty i wpisać w **obu** dokumentach ten sam nowy numer, także gdy zmienił się tylko jeden. Różne numery przerywają budowanie.
 3. Dodać w dokumentach odnośniki do poprzedniej wersji.
 4. Zbudować stronę z nową datą w `VITE_DOCUMENTS_DATE`.
@@ -51,7 +51,7 @@ Dane firmy stoją w ostatnim punkcie obu dokumentów i muszą być takie same co
 
 ## Kiedy budowanie się przerywa
 
-Gdy brakuje zmiennej albo ma złą wartość, dokumenty mają różne numery lub dane firmy, w HTML został znacznik (`{{…}}`, `[SIP-…]`, `[data wydania]`) albo styl lub skrypt, którego zabrania polityka CSP. Komunikat mówi, co poprawić.
+Gdy brakuje zmiennej albo ma złą wartość, dokumenty mają różne numery lub dane firmy, w dokumencie stoi zapis, którego budowanie nie zna, albo pole do uzupełnienia w nawiasach, w HTML został znacznik (`{{…}}`, `[SIP-…]`, `[data wydania]`) albo styl lub skrypt, którego zabrania polityka CSP. Komunikat mówi, co poprawić.
 
 ## Wydanie
 

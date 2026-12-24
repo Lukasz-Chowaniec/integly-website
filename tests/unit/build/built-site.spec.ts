@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { PAGES } from '../../../build/pages.ts'
-import { buildSite, type BuiltSite } from './build-site.ts'
+import { buildSite, DOCUMENTS_VERSION, type BuiltSite } from './build-site.ts'
 
 const DOCUMENT_PAGES = ['polityka-prywatnosci/index.html', 'zasady-zgloszen/index.html']
 const LISTED = PAGES.filter((page) => page.address !== null)
-const DATE_AND_VERSION = '5\u00a0stycznia\u00a02027\u00a0r.\u00a0Wersja\u00a01.'
+const DATE_AND_VERSION = `5\u00a0stycznia\u00a02027\u00a0r.\u00a0Wersja\u00a0${DOCUMENTS_VERSION}.`
 
 let production: BuiltSite
 let contact: BuiltSite
@@ -70,7 +70,7 @@ describe('dane firmy', () => {
     for (const site of [production, contact]) for (const file of site.files.keys()) {
       if (!/\.(html|js|css|txt|xml|svg)$/.test(file)) continue
       let text = site.text(file)
-      if (DOCUMENT_PAGES.includes(file)) text = text.replace(/<section class="document__company">[\s\S]*?<\/section>/, '')
+      if (/^(polityka-prywatnosci|zasady-zgloszen)\//.test(file)) text = text.replace(/<section class="document__company">[\s\S]*?<\/section>/, '')
       expect(text.match(COMPANY)?.[0], file).toBeUndefined()
     }
     expect(readFileSync(join(import.meta.dirname, '../../../package.json'), 'utf8')).not.toMatch(/Chowaniec|@integly\.pl/)
@@ -85,7 +85,7 @@ describe('data i wersja dokumentów', () => {
 
   it('numer wersji z tekstu dostają oba formularze i oba potwierdzenia', () => {
     const document = parse(production, 'index.html')
-    expect([...document.querySelectorAll('form')].map((form) => form.dataset.documentsVersion)).toEqual(['1', '1'])
+    expect([...document.querySelectorAll('form')].map((form) => form.dataset.documentsVersion)).toEqual([DOCUMENTS_VERSION, DOCUMENTS_VERSION])
     const receipts = [...document.querySelectorAll('.receipt .print-only')].map((note) => note.textContent)
     expect(receipts).toHaveLength(2)
     for (const receipt of receipts) expect(receipt).toContain(`Obowiązują od ${DATE_AND_VERSION}Polityka prywatności. Obowiązuje od ${DATE_AND_VERSION}`)
@@ -93,9 +93,9 @@ describe('data i wersja dokumentów', () => {
 
   it('nowy numer wpisany w obu dokumentach trafia do formularzy', async () => {
     const site = await buildSite({ VITE_FORMS: 'contact' }, (change) => {
-      for (const name of ['polityka-prywatnosci', 'zasady-zgloszen']) change(`src/documents/${name}.md`, 'Wersja 1.', 'Wersja 2.')
+      for (const name of ['polityka-prywatnosci', 'zasady-zgloszen']) change(`src/documents/${name}.md`, /Wersja \d+\./, 'Wersja 99.')
     })
-    expect(parse(site, 'index.html').querySelector('form')?.dataset.documentsVersion).toBe('2')
+    expect(parse(site, 'index.html').querySelector('form')?.dataset.documentsVersion).toBe('99')
   }, 60_000)
 })
 
@@ -169,10 +169,10 @@ describe('dane dla wyszukiwarek', () => {
     for (const { file } of PAGES.slice(1)) expect(production.text(file)).not.toContain('ld+json')
   })
 
-  it('produkcja ma robots.txt i mapę strony z trzema adresami, bez 404', () => {
+  it('produkcja ma robots.txt i mapę strony z adresem każdej podstrony, bez 404', () => {
     expect(production.text('robots.txt')).toBe('User-agent: *\nAllow: /\n\nSitemap: https://integly.pl/sitemap.xml\n')
     const sitemap = new DOMParser().parseFromString(production.text('sitemap.xml'), 'application/xml')
-    expect([...sitemap.querySelectorAll('loc')].map((loc) => loc.textContent)).toEqual(['https://integly.pl/', 'https://integly.pl/polityka-prywatnosci/', 'https://integly.pl/zasady-zgloszen/'])
+    expect([...sitemap.querySelectorAll('loc')].map((loc) => loc.textContent)).toEqual(LISTED.map(({ address }) => `https://integly.pl${address}`))
   })
 
   it('poza produkcją tytuł ma oznaczenie, wszystko ma noindex i nie ma mapy strony', async () => {

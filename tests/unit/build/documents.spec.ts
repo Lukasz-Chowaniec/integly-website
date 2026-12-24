@@ -29,8 +29,12 @@ describe('zapis Markdown', () => {
     expect(rendered('Znak <b> & „cudzysłów”')).toBe('<p>Znak &lt;b&gt; &amp; „cudzysłów”</p>')
   })
 
-  it('nieznany zapis przerywa pracę', () => {
-    expect(() => rendered('#### Za głęboko')).toThrow('Dokument używa zapisu, którego budowanie nie zna: „#### Za głęboko”.')
+  it.each(['#### Za głęboko', '<!-- do sprawdzenia -->', '> cytat', '---', '***', '```'])('nieznany zapis przerywa pracę: %s', (line) => {
+    for (const body of [line, `Akapit,\n${line}`]) expect(() => rendered(body)).toThrow(`Dokument używa zapisu, którego budowanie nie zna: „${line}”.`)
+  })
+
+  it('pole w nawiasach, które nie jest odnośnikiem, przerywa pracę', () => {
+    for (const blank of ['[pełna nazwa firmy]', '[ SIP-P9 ]', '[data wydania strony]']) expect(() => rendered(`Tu ${blank}, a tu [odnośnik](/a/).`)).toThrow(`pole do uzupełnienia „${blank}”`)
   })
 })
 
