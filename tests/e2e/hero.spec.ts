@@ -23,7 +23,7 @@ function progress(page: Page) {
     return bar ? { state: bar.playState, time: Number(bar.currentTime) } : null
   })
 }
-const expectProgress = (page: Page, state: string) => expect.poll(async () => (await progress(page))?.state).toBe(state)
+const expectProgress = (page: Page, state: string, timeout?: number) => expect.poll(async () => (await progress(page))?.state, { timeout }).toBe(state)
 async function moveProgress(page: Page, to: 'start' | 'end'): Promise<void> {
   await page.evaluate((place) => {
     for (const item of document.getAnimations()) {
@@ -131,6 +131,13 @@ test('kursor zostawiony nad obrazem nie zatrzymuje scen', async ({ page }) => {
   await page.mouse.move(725, 700) // dopiero ruch myszy to czytanie wykresu
   await expect(page.locator('.dots')).toHaveClass(/is-browsing/)
   await expectProgress(page, 'paused')
+  await expectProgress(page, 'running', 15_000) // mysz leży kilka sekund, więc sceny idą dalej
+  await expect(page.locator('.dots')).toHaveClass(/is-browsing/)
+  await page.mouse.move(730, 700)
+  await expectProgress(page, 'paused')
+  await expectProgress(page, 'running', 15_000)
+  await skipToEnd(page)
+  await expectScene(page, 'dashboard')
 })
 
 /* ---------- sterowanie ---------- */

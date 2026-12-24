@@ -631,16 +631,31 @@ export function createDots(scene: HTMLElement, stage: Stage): Scene {
     const button = (event.target as Element).closest('[data-hour]')
     return button ? Number(button.getAttribute('data-hour')) : null
   }
+  const READING_TIME = 6000
   let byMouse = false
+  let restTimer = 0
   // dopiero ruch myszy: gdy scena wjeżdża pod nieruchomy kursor, nikt nie czyta wykresu, a wstrzymane przejście stałoby bez końca
   hours.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return
     const hour = hourFrom(event)
-    if (event.pointerType === 'mouse' && hour !== pointed) point(hour)
+    if (hour !== pointed) point(hour)
+    if (pointed === null) return
+    stage.hold(true)
+    window.clearTimeout(restTimer)
+    restTimer = window.setTimeout(() => stage.hold(false), READING_TIME) // mysz leży: godzina zostaje na ekranie, a sceny idą dalej
   })
-  hours.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') point(null) })
+  hours.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return
+    window.clearTimeout(restTimer)
+    point(null)
+  })
   hours.addEventListener('pointerdown', (event) => { byMouse = event.pointerType === 'mouse' })
   hours.addEventListener('click', (event) => { if (!byMouse && event.detail) point(hourFrom(event) === pointed ? null : hourFrom(event)) })
-  hours.addEventListener('focusin', (event) => { if ((event.target as Element).matches(':focus-visible')) point(hourFrom(event)) })
+  hours.addEventListener('focusin', (event) => {
+    if (!(event.target as Element).matches(':focus-visible')) return
+    window.clearTimeout(restTimer)
+    point(hourFrom(event))
+  })
   hours.addEventListener('focusout', () => point(null))
   document.addEventListener('pointerdown', (event) => { if (pointed !== null && !hours.contains(event.target as Node)) point(null) })
   hours.addEventListener('keydown', (event) => {
