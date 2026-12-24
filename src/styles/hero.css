@@ -32,7 +32,7 @@
 .scene-segment.is-past span::after, [data-motion='off'] .scene-segment[aria-current='true'] span::after { transform: none; }
 .scene-controls .sample-label { margin-left: auto; }
 .scene .sample-label { display: none; }
-.scene-pause { display: grid; place-items: center; width: 44px; height: 44px; }
+.scene-pause { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
 .scene-pause svg { width: 14px; height: 14px; fill: currentColor; }
 .scene-pause .play-icon, .scene-pause[data-paused] .pause-icon { display: none; }
 .scene-pause[data-paused] .play-icon { display: block; }
@@ -99,6 +99,8 @@
 .dots.is-browsing .dots__value { opacity: 1; }
 .dots__hours { position: absolute; display: grid; grid-auto-flow: column; grid-auto-columns: var(--hour-width, 1fr); left: var(--hours-left, 0); }
 .dots__hours button { height: 100%; cursor: default; outline: none; touch-action: manipulation; }
+.dots:not(.is-browsing) .dots__hours button:focus-visible { outline: 3px solid; outline-offset: -3px; } /* klawisz Escape gasi wskazaną godzinę, a fokus zostaje */
+@media (forced-colors: active) { .dots__title { position: relative; z-index: 1; } } /* wymuszone kolory podkładają pod liczbę tło, które przecinało podpis nad nią */
 .dots.is-entering .dots__summary, .dots.is-entering .dots__axis { animation: fade-in .5s ease-out both; }
 .dots.is-leaving .dots__summary, .dots.is-leaving .dots__axis, .dots.is-leaving .dots__callout, .dots.is-leaving .dots__value { animation: fade-out .26s ease-in both; }
 
@@ -207,6 +209,7 @@
 .dots__chart { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--axis-height); height: var(--chart-height, 176px); }
 .dots__axis { position: absolute; left: var(--margin); right: var(--margin); bottom: 0; height: var(--axis-height); padding-top: 10px; }
 .dots__hours { top: 0; bottom: calc(-1 * var(--axis-height)); }
+@media (max-width: 359.98px) { .scene-segment span { width: 34px; } } /* węższe odcinki, żeby pauza zachowała 44px */
 @media (max-width: 374.98px) { .parcels .order b, .parcels .order .amount { font-size: 4.1vw; white-space: nowrap; } }
 @media (max-width: 349.98px) { .dots__summary { column-gap: 18px; } }
 
@@ -276,6 +279,9 @@
   .dashboard__window { height: calc(5 * var(--row-height)); }
 }
 
+/* tu oba napisy czarnego pola nachodzą na siebie; „Dane przykładowe” zostaje w zielonym polu obok */
+@media (min-width: 640px) and (max-width: 699.98px) { .dashboard__list-panel .sample-label { display: none; } }
+
 /* poziomo całe otwarcie mieści się w jednym oknie */
 @media (min-width: 640px) and (max-width: 1179.98px) and (orientation: landscape) { .hero { min-height: calc(900 * var(--wide-unit) - var(--header-height)); } }
 
@@ -315,7 +321,8 @@
   .dashboard__legend { left: var(--panel-padding); top: calc(34 * var(--wide-unit) + 1.7em); }
   .dashboard__columns { left: var(--panel-padding); right: var(--panel-padding); bottom: calc(3 * var(--row-height) + 14 * var(--wide-unit)); }
   .dashboard__count { position: absolute; right: calc(28 * var(--wide-unit)); top: calc(34 * var(--wide-unit) - .11em + .11 * 1em); font-size: calc(76 * var(--wide-unit)); line-height: .72; }
-  .dashboard__bars { height: calc(176 * var(--wide-unit)); --hour-width: round((100vw / 3 - 28 * var(--wide-unit)) / 24, 1px); --bar-gap: round(100vw / 360, 1px); }
+  .dashboard__bars { height: calc(176 * var(--wide-unit)); --hour-width: calc((100vw / 3 - 28 * var(--wide-unit)) / 24); --bar-gap: calc(100vw / 360); }
+  @supports (width: round(1px, 1px)) { .dashboard__bars { --hour-width: round((100vw / 3 - 28 * var(--wide-unit)) / 24, 1px); --bar-gap: round(100vw / 360, 1px); } } /* w pełnych pikselach słupki mają równe krawędzie */
   .dashboard__channels-panel { left: 33.3333%; width: 29.1667%; border-top: 1px solid var(--line); }
   .dashboard__share::before, .dashboard__share::after { height: max(4px, calc(4 * var(--wide-unit))); }
 }

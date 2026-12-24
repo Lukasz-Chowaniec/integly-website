@@ -220,6 +220,7 @@ export function createDashboard(scene: HTMLElement, stage: Stage): Scene {
       entrance = { index: 0, elapsed: 0, time: 0, orders: today.slice() }
       render(false)
     },
+    entering: () => entrance !== null,
     leave() {
       playing = false
       window.clearTimeout(timer)

@@ -144,6 +144,15 @@ export function startHero(): void {
     window.setTimeout(() => element.classList.remove('is-entering'), 1100)
   }
 
+  /** Pauza w trakcie wejścia: scena od razu stoi pełna, zamiast zostać na zerach albo w połowie liczenia. */
+  function finishEntrance(): void {
+    if (!entranceTimer && !scenes[current].entering()) return
+    cleanUp()
+    sceneElements[current].classList.remove('is-entering')
+    sceneElements[current].classList.add('is-current')
+    scenes[current].still()
+  }
+
   /* ---------- sterowanie ---------- */
   segments.forEach((segment, i) => segment.addEventListener('click', () => { if (i !== current) showScene(i) }))
   pauseButton.addEventListener('click', () => {
@@ -151,6 +160,7 @@ export function startHero(): void {
     pauseButton.toggleAttribute('data-paused', paused)
     section.toggleAttribute('data-paused', paused)
     pauseButton.setAttribute('aria-label', paused ? 'Wznów animację' : 'Zatrzymaj animację')
+    if (paused) finishEntrance()
     updateMotion()
   })
   document.addEventListener('visibilitychange', updateMotion)
@@ -195,7 +205,8 @@ export function startHero(): void {
       scenes[current].still()
       return
     }
-    scenes[current].enter()
+    if (paused) scenes[current].still()
+    else scenes[current].enter()
     scenes[current].play(isPlaying())
     startProgress()
   }

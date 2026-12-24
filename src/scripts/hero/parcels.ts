@@ -121,6 +121,7 @@ export function createParcels(scene: HTMLElement): Scene {
       if (video.readyState > 0) video.currentTime = start
       else video.addEventListener('loadedmetadata', () => { video.currentTime = start }, { once: true })
     },
+    entering: () => false, // suma i lista są pełne od pierwszej klatki
     // film gra do końca zejścia, lista już się nie zmienia
     leave() {
       playing = false

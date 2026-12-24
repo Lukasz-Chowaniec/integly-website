@@ -632,7 +632,11 @@ export function createDots(scene: HTMLElement, stage: Stage): Scene {
     return button ? Number(button.getAttribute('data-hour')) : null
   }
   let byMouse = false
-  hours.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') point(hourFrom(event)) })
+  // dopiero ruch myszy: gdy scena wjeżdża pod nieruchomy kursor, nikt nie czyta wykresu, a wstrzymane przejście stałoby bez końca
+  hours.addEventListener('pointermove', (event) => {
+    const hour = hourFrom(event)
+    if (event.pointerType === 'mouse' && hour !== pointed) point(hour)
+  })
   hours.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') point(null) })
   hours.addEventListener('pointerdown', (event) => { byMouse = event.pointerType === 'mouse' })
   hours.addEventListener('click', (event) => { if (!byMouse && event.detail) point(hourFrom(event) === pointed ? null : hourFrom(event)) })
@@ -658,6 +662,7 @@ export function createDots(scene: HTMLElement, stage: Stage): Scene {
       dimFrame = 0
     }
     pointed = null
+    stage.hold(false) // wskazana godzina znika bez zjechania kursorem, więc nikt inny nie puściłby przejścia
     valueBox = null
     leaving = -1
     flying = []
@@ -683,6 +688,7 @@ export function createDots(scene: HTMLElement, stage: Stage): Scene {
       drawDay(0)
       drawLane([], null, 0)
     },
+    entering: () => phase === 'entering',
     leave() {
       halt()
       if (pointed !== null) point(null)

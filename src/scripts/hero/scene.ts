@@ -6,6 +6,8 @@ export interface Scene {
   enter(): void
   /** rozpoczyna zejście i zwraca, ile ono trwa (ms) */
   leave(): number
+  /** trwa wejście: liczby na ekranie jeszcze rosną */
+  entering(): boolean
   /** uruchamia albo zatrzymuje ruch w dowolnej chwili */
   play(playing: boolean): void
   /** rysuje nieruchomy, pełny obraz: przy pauzie i przy ograniczonym ruchu */
