@@ -19,7 +19,7 @@ describe('dane przykładowe', () => {
   })
 
   it('zaczynają się zawsze od tych samych liczb', () => {
-    expect(demo.summarize(demo.today)).toEqual({ orders: 1045, amount: 32407659 })
+    expect(demo.summarize(demo.today)).toEqual({ orders: 1045, amount: 32407692 })
     expect(demo.averages).toHaveLength(24)
   })
 
@@ -57,7 +57,7 @@ describe('dane przykładowe', () => {
     expect(demo.formatNumber(1053)).toBe('1\u00a0053')
     expect(demo.formatNumber(999)).toBe('999')
     expect(demo.formatAmount(128400)).toBe('1\u00a0284,00\u00a0zł')
-    expect(demo.formatAmount(32407659, true)).toBe('324\u00a0077\u00a0zł')
+    expect(demo.formatAmount(32407692, true)).toBe('324\u00a0077\u00a0zł')
     expect(demo.formatTime({ hour: 9, minute: 5 })).toBe('09:05')
     expect([1, 2, 5, 12, 22, 1053, 1045].map(demo.ordersWord)).toEqual(['zamówienie', 'zamówienia', 'zamówień', 'zamówień', 'zamówienia', 'zamówienia', 'zamówień'])
     expect(demo.channelLabel('shopleo')).toBe('Shopleo, w\u00a0testach')

@@ -22,28 +22,37 @@ function progress(page: Page) {
   })
 }
 const expectProgress = (page: Page, state: string) => expect.poll(async () => (await progress(page))?.state).toBe(state)
-/** Przesuwa pasek sceny tuż przed koniec, żeby test nie czekał całych dziewięciu sekund. */
-async function skipToEnd(page: Page): Promise<void> {
-  await page.evaluate(() => {
+async function moveProgress(page: Page, to: 'start' | 'end'): Promise<void> {
+  await page.evaluate((place) => {
     for (const item of document.getAnimations()) {
       const effect = item.effect as KeyframeEffect
-      if (effect.pseudoElement === '::after' && effect.target!.closest('.scene-segment')) item.currentTime = Number(effect.getTiming().duration) - 250
+      if (effect.pseudoElement === '::after' && effect.target!.closest('.scene-segment')) item.currentTime = place === 'end' ? Number(effect.getTiming().duration) - 250 : 0
     }
-  })
+  }, to)
 }
+/** Tuż przed koniec sceny, żeby test nie czekał całych dziewięciu sekund. */
+const skipToEnd = (page: Page) => moveProgress(page, 'end')
+/** Od początku sceny: wolna przeglądarka rysuje wejście dłużej, niż trwa scena, a test chce obejrzeć ją całą. */
+const stayInScene = (page: Page) => moveProgress(page, 'start')
 const video = (page: Page) => page.locator('#hero video')
+/** WebKit na Linuksie bywa bez dekodera H.264; nie ma wtedy filmu, tylko nieruchomy obraz. */
+const playsVideo = (page: Page) => video(page).evaluate((element: HTMLVideoElement) => ['video/mp4; codecs="avc1.640028"', 'video/webm; codecs="av01.0.08M.08"'].some((type) => element.canPlayType(type) !== ''))
 const videoPaused = (page: Page) => video(page).evaluate((element: HTMLVideoElement) => element.paused)
 
 /** Scena „dots” po wejściu: wszystkie dzisiejsze zamówienia siedzą na miejscach. */
 async function openDots(page: Page): Promise<void> {
   await segment(page, 2).click()
   await expectScene(page, 'dots')
-  await expect.poll(async () => Number((await page.locator('.dots__count').innerText()).replace(/\D/g, ''))).toBeGreaterThanOrEqual(START.orders)
+  await expect.poll(async () => {
+    await stayInScene(page)
+    return Number((await page.locator('.dots__count').innerText()).replace(/\D/g, ''))
+  }, { timeout: 60_000 }).toBeGreaterThanOrEqual(START.orders)
 }
 const hour = (page: Page, time: string) => page.getByRole('button', { name: new RegExp(`^${time}, `) })
 
 let problems: string[] = []
-test.beforeEach(({ page }) => {
+test.beforeEach(({ page, browserName }) => {
+  test.slow(browserName === 'webkit', 'WebKit na Linuksie rysuje bez karty graficznej, po kilka klatek na sekundę')
   problems = []
   page.on('pageerror', (error) => problems.push(String(error)))
   page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()) })
@@ -149,6 +158,7 @@ test('karta w tle zatrzymuje ruch, powrót go wznawia', async ({ page }) => {
     Object.defineProperty(document, 'hidden', { get: () => hidden })
     Object.assign(window, { setHidden(value: boolean) { hidden = value; document.dispatchEvent(new Event('visibilitychange')) } })
   })
+  await page.setViewportSize({ width: 390, height: 844 })
   const setHidden = (value: boolean) => page.evaluate((next) => (window as unknown as { setHidden(value: boolean): void }).setHidden(next), value)
   await open(page)
   await expectProgress(page, 'running')
@@ -157,7 +167,7 @@ test('karta w tle zatrzymuje ruch, powrót go wznawia', async ({ page }) => {
   expect(await videoPaused(page)).toBe(true)
   await setHidden(false)
   await expectProgress(page, 'running')
-  expect(await videoPaused(page)).toBe(false)
+  if (await playsVideo(page)) expect(await videoPaused(page)).toBe(false)
 })
 
 test('otwarcie poza ekranem stoi i rusza dalej po powrocie', async ({ page }) => {
@@ -182,6 +192,7 @@ for (const [name, viewport, file] of [['komputer', { width: 1440, height: 900 },
     await open(page)
     const extension = browserName === 'webkit' ? 'mp4' : 'webm' // Safari gra H.264, pozostałe AV1
     await expect(video(page)).toHaveAttribute('src', new RegExp(`^/assets/${file}-[\\w-]{8}\\.${extension}$`))
+    test.skip(!(await playsVideo(page)), 'ta przeglądarka nie ma dekodera żadnego z dwóch filmów')
     await expect(video(page)).toHaveClass(/is-playing/, { timeout: 20_000 })
     await expect.poll(async () => Number((await page.locator('[data-orders]').innerText()).replace(/\D/g, '')), { timeout: 20_000 }).toBeGreaterThan(START.orders)
     await expect(page.locator('.parcels__rows > li')).toHaveCount(4)
@@ -274,17 +285,19 @@ test.describe('sumy w trakcie ruchu', () => {
       }
     })
     await expect.poll(async () => {
+      await stayInScene(page)
       const shown = await read()
       expect({ orders: shown.byHours, amount: shown.amountByHours }).toEqual({ orders: shown.orders, amount: shown.amount })
       return shown.orders
-    }, { timeout: 15_000 }).toBeGreaterThan(START.orders)
+    }, { timeout: 40_000 }).toBeGreaterThan(START.orders)
   })
 
   test('kwota i liczba na ekranie równają się sumie kanałów w każdej klatce', async ({ page }) => {
     await open(page)
     await segment(page, 3).click()
     await expectScene(page, 'dashboard')
-    const result = await page.evaluate(async () => {
+    const result = await page.evaluate(async (start) => {
+      const bar = document.getAnimations().find((item) => (item.effect as KeyframeEffect).pseudoElement === '::after' && (item.effect as KeyframeEffect).target!.closest('.scene-segment'))!
       const digits = (element: Element) => Number((element as HTMLElement).dataset.shown!.replace(/\D/g, ''))
       const total = document.querySelector('[data-total]')!
       const count = document.querySelector('.dashboard__count')!
@@ -293,17 +306,18 @@ test.describe('sumy w trakcie ruchu', () => {
       const sum = (list: Element[]) => list.reduce((all, element) => all + digits(element), 0)
       let wrong = 0
       const seen = new Set<number>()
-      const end = performance.now() + 7000
-      while (performance.now() < end) {
+      const end = performance.now() + 60_000
+      while (digits(count) < start + 2 && performance.now() < end) {
         await new Promise(requestAnimationFrame)
+        bar.currentTime = 0 // scena nie kończy się, dopóki nie przyjdą dwa nowe zamówienia
         if (sum(values) !== digits(total) || sum(counts) !== digits(count)) wrong++
         seen.add(digits(count))
       }
       return { wrong, last: digits(count), states: seen.size }
-    })
+    }, START.orders)
     expect(result.wrong).toBe(0)
     expect(result.states).toBeGreaterThan(3) // dzień odtworzył się zamówienie po zamówieniu
-    expect(result.last).toBeGreaterThan(START.orders)
+    expect(result.last).toBe(START.orders + 2)
   })
 })
 
