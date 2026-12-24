@@ -1,4 +1,6 @@
 import { restart } from '../demo-data'
+import { createElement } from '../create-element'
+import { reducedMotion } from '../motion'
 import { createDashboard } from './dashboard'
 import { createDots } from './dots'
 import { createParcels } from './parcels'
@@ -14,7 +16,6 @@ export function startHero(): void {
   const found = document.getElementById('hero')
   if (!found) return
   const section = found
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const slogans = Array.from(section.querySelectorAll<HTMLElement>('.slogan'))
   const sceneElements = Array.from(section.querySelectorAll<HTMLElement>('.scene'))
   const segments = Array.from(section.querySelectorAll<HTMLElement>('.scene-segment'))
@@ -34,7 +35,7 @@ export function startHero(): void {
   const savesData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
   const hasMotion = () => !reducedMotion.matches && !savesData
 
-  const probe = document.createElement('i')
+  const probe = createElement('i')
   probe.style.cssText = 'position:absolute;visibility:hidden;height:0;width:calc(100 * var(--unit))'
   section.append(probe)
 
@@ -189,6 +190,7 @@ export function startHero(): void {
     if (!hasMotion()) {
       progress?.cancel()
       progress = null
+      scenes[current].play(false) // ograniczenie ruchu można włączyć także w trakcie sceny
       restart()
       scenes[current].still()
       return

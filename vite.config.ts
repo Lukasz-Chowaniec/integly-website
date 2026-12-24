@@ -27,7 +27,8 @@ export default defineConfig(({ command }) => ({
     headers: { 'Content-Security-Policy': contentSecurityPolicy({ 'style-src': ["'unsafe-inline'"], 'connect-src': ['ws:'] }) },
     proxy,
   },
-  preview: { ...address, headers: { 'Content-Security-Policy': contentSecurityPolicy() }, proxy },
+  // bez cors Vite nie dodaje „Vary: Origin”, przez który Safari pobiera krój dwa razy; serwery też go nie wysyłają
+  preview: { ...address, headers: { 'Content-Security-Policy': contentSecurityPolicy() }, cors: false, proxy },
 
   build: {
     // próby budują do własnego katalogu z SITE_DIST, żeby nie nadpisać dist/ przygotowanego do wydania

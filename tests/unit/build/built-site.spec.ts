@@ -117,6 +117,13 @@ describe('stany formularzy', () => {
     for (const { file } of PAGES) expect(parse(contact, file).querySelectorAll('.header a')).toHaveLength(2)
   })
 
+  it('contact: reguł i zdań zapisów nie ma też w skryptach', () => {
+    const scripts = (site: BuiltSite) => [...site.files.keys()].filter((file) => file.endsWith('.js')).map((file) => site.text(file)).join('\n')
+    const beta = /zgłoszeni|NIP|Brak nazwy firmy|postalCode/i
+    expect(scripts(production)).toMatch(beta)
+    expect(scripts(contact)).not.toMatch(beta)
+  })
+
   it('none: bez formularzy i bez przycisków do nich', () => {
     const document = parse(none, 'index.html')
     expect(document.querySelectorAll('form, #zgloszenie, #kontakt')).toHaveLength(0)

@@ -1,9 +1,8 @@
 import { spawn, type ChildProcess } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { createServer, type AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { expect, test as base, type Locator, type Page, type Route } from '@playwright/test'
+import { expectAccessible as expectPageAccessible, expectNothingStored, watchPage } from './support'
 
 /*
   Cała droga obu formularzy na zbudowanej stronie. Odpowiedzi serwera są podstawione w przeglądarce; niepodstawiona trafiłaby w pusty port, a nie do core.
@@ -11,7 +10,6 @@ import { expect, test as base, type Locator, type Page, type Route } from '@play
 */
 
 const root = join(import.meta.dirname, '../..')
-const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 const MESSAGES = '/website/v1/messages'
 const NBSP = '\u00a0'
 const SENT_AT = '2026-12-24T18:41:07Z'
@@ -19,40 +17,16 @@ const SENT_AT = '2026-12-24T18:41:07Z'
 /* ---------- strażnik prywatności ---------- */
 const test = base.extend<{ guard: void }>({
   guard: [async ({ page, context }, use) => {
-    const problems: string[] = []
+    const problems = await watchPage(page, new RegExp(`^${MESSAGES}$`))
     context.on('request', (request) => {
-      const { origin, pathname } = new URL(request.url())
-      if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) problems.push(`zapytanie poza domenę: ${request.url()}`)
+      const { pathname, search } = new URL(request.url())
       if ((['xhr', 'fetch', 'ping', 'eventsource', 'websocket'].includes(request.resourceType()) || request.method() !== 'GET') && pathname !== MESSAGES) problems.push(`zapytanie ${request.method()} ${pathname}`)
-      if (request.url().includes('?')) problems.push(`dane w adresie: ${request.url()}`)
-    })
-    page.on('pageerror', (error) => problems.push(`błąd skryptu: ${error.message}`))
-    page.on('console', (message) => {
-      // odmowę serwera wypisuje sama przeglądarka; skrypt strony nie pisze w konsoli niczego
-      if (/Failed to load resource/.test(message.text()) && message.location().url.endsWith(MESSAGES)) return
-      // tak WebKit opisuje połączenie zerwane przez test
-      if (/^Web Inspector blocked .*\/website\/v1\/messages from loading$/.test(message.text())) return
-      // podgląd Vite dodaje „Vary: Origin”, przez co WebKit pobiera krój drugi raz; na serwerze tego nagłówka nie ma
-      if (/Onest.*was preloaded using link preload but not used/.test(message.text())) return
-      problems.push(`konsola (${message.type()}): ${message.text()}`)
-    })
-    await page.addInitScript(() => {
-      const report = (text: string) => { (window as unknown as { violations: string[] }).violations.push(text) }
-      ;(window as unknown as { violations: string[] }).violations = []
-      document.addEventListener('securitypolicyviolation', (event) => report(`${event.violatedDirective}: ${event.blockedURI}`))
+      if (search) problems.push(`dane w adresie: ${request.url()}`)
     })
     await use()
-    const left = await page.evaluate(async () => ({
-      violations: (window as unknown as { violations: string[] }).violations,
-      cookie: document.cookie,
-      stored: localStorage.length + sessionStorage.length,
-      databases: (await indexedDB.databases()).length,
-      workers: (await navigator.serviceWorker?.getRegistrations() ?? []).length,
-      query: location.search,
-    }))
     expect(problems).toEqual([])
-    expect(left).toEqual({ violations: [], cookie: '', stored: 0, databases: 0, workers: 0, query: '' })
-    expect(await context.cookies()).toEqual([])
+    await expectNothingStored(page, context)
+    expect(new URL(page.url()).search).toBe('')
   }, { auto: true }],
 })
 
@@ -133,14 +107,7 @@ async function serve(page: Page, id: FormId, replies: (Reply | ((sent: Sent) => 
   return received
 }
 
-async function expectAccessible(page: Page, id: FormId): Promise<void> {
-  await page.evaluate(AXE)
-  const violations = await page.evaluate(async (selector) => {
-    const { axe } = window as unknown as { axe: { run: (context: string) => Promise<{ violations: { id: string; nodes: { html: string; failureSummary?: string }[] }[] }> } }
-    return (await axe.run(selector)).violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => `${node.html} ${node.failureSummary}`).join(' | ')}`)
-  }, `#${id}`)
-  expect(violations).toEqual([])
-}
+const expectAccessible = (page: Page, id: FormId) => expectPageAccessible(page, `#${id}`)
 
 const expectReceipt = async (page: Page, id: FormId, copy = FORMS[id].copy): Promise<void> => {
   const form = FORMS[id], area = section(page, id)

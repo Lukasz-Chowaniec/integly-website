@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { watchPage } from './support'
 
 const stock = (page: Page) => page.locator('.stock')
 const numbers = (page: Page) => page.locator('.stock [data-channel] b')
@@ -6,10 +7,8 @@ const numbers = (page: Page) => page.locator('.stock [data-channel] b')
 const shown = (page: Page) => numbers(page).evaluateAll((list) => list.map((element) => (element as HTMLElement).dataset.shown))
 
 let problems: string[] = []
-test.beforeEach(({ page }) => {
-  problems = []
-  page.on('pageerror', (error) => problems.push(String(error)))
-  page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()) })
+test.beforeEach(async ({ page }) => {
+  problems = await watchPage(page)
 })
 test.afterEach(() => expect(problems, 'błędy strony i naruszenia CSP').toEqual([]))
 

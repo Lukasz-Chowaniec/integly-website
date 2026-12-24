@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { CHANNELS, formatAmount, formatNumber, summarize, today } from '../../src/scripts/demo-data'
+import { CHANNELS, formatAmount, summarize, today } from '../../src/scripts/demo-data'
+import { formatNumber } from '../../src/scripts/polish'
+import { expectAccessible, watchPage } from './support'
 
 const SCENES = ['parcels', 'dots', 'dashboard']
 const START = summarize(today)
@@ -51,11 +53,9 @@ async function openDots(page: Page): Promise<void> {
 const hour = (page: Page, time: string) => page.getByRole('button', { name: new RegExp(`^${time}, `) })
 
 let problems: string[] = []
-test.beforeEach(({ page, browserName }) => {
+test.beforeEach(async ({ page, browserName }) => {
   test.slow(browserName === 'webkit', 'WebKit na Linuksie rysuje bez karty graficznej, po kilka klatek na sekundę')
-  problems = []
-  page.on('pageerror', (error) => problems.push(String(error)))
-  page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()) })
+  problems = await watchPage(page)
 })
 test.afterEach(() => expect(problems, 'błędy strony i naruszenia CSP').toEqual([]))
 
@@ -226,6 +226,18 @@ test.describe('ogranicz ruch', () => {
     expect(films).toEqual([])
   })
 
+  for (const width of [390, 1440]) {
+    test(`axe bez niezgodności w każdej scenie, ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await open(page)
+      for (const number of [1, 2, 3]) {
+        if (number > 1) await segment(page, number).click()
+        await expectScene(page, SCENES[number - 1])
+        await test.step(SCENES[number - 1], () => expectAccessible(page, '#hero'))
+      }
+    })
+  }
+
   test('sumy na ekranie zgadzają się z danymi w każdej scenie', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await open(page)
@@ -250,6 +262,20 @@ test.describe('ogranicz ruch', () => {
       await expect(share.locator('.count')).toContainText(formatNumber(summarize(today.filter((order) => order.channel === id)).orders))
     }
   })
+})
+
+test('ograniczenie ruchu włączone w trakcie sceny zatrzymuje ją od razu', async ({ page }) => {
+  await open(page)
+  if (await playsVideo(page)) await expect.poll(() => videoPaused(page)).toBe(false)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('#hero')).toHaveAttribute('data-motion', 'off')
+  expect(await videoPaused(page)).toBe(true)
+  const rows = await page.locator('.parcels__rows').innerText()
+  await page.waitForTimeout(4500) // dłużej niż jeden krok paczek
+  expect(await page.locator('.parcels__rows').innerText()).toBe(rows)
+  await expectScene(page, 'parcels')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expectProgress(page, 'running')
 })
 
 test('oszczędzanie danych: bez filmu, stoi obraz', async ({ page }) => {

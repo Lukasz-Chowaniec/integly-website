@@ -69,6 +69,7 @@ svg, img, canvas, video { display: block; }
 .logo { display: flex; align-items: center; margin-right: auto; padding-inline: var(--margin) 16px; }
 .logo svg { width: auto; height: 27px; overflow: visible; transform: translateY(8%); fill: currentColor; } /* litery bez laski „g” i „y” stoją w środku paska */
 .header__contact { display: flex; align-items: center; padding-inline: 10px; }
+.header__contact:last-child { padding-right: var(--margin); } /* bez przycisku zgłoszeń napis kończy się na marginesie treści */
 .header__beta { display: flex; align-items: center; padding-inline: 14px; color: var(--white); background: linear-gradient(var(--green), var(--green)) var(--black) no-repeat 0 0 / 0 100%; transition: background-size .35s var(--easing), color .35s var(--easing); white-space: nowrap; }
 .header__beta .wide-only { display: none; }
 @media (min-width: 640px) {

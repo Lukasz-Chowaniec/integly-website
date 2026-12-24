@@ -1,9 +1,7 @@
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible, expectNothingStored, watchPage } from './support'
 
-const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 const UNKNOWN = '/nie-ma/takiej/strony'
 const PAGES = [
   { address: '/', status: 200, title: '[DEV] Integly – zarządzanie sprzedażą wielokanałową', heading: 'Integly to nowy system do zarządzania sprzedażą w sklepach internetowych i na platformach marketplace.' },
@@ -16,25 +14,6 @@ const DOCUMENTS = PAGES.slice(1, 3)
 const fontsReady = (page: Page) => expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded')
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
-/** Zbiera to, czego na stronie nie może być: błędy w konsoli, naruszenia CSP, zapytania na zewnątrz i nieudane. */
-async function watch(page: Page, baseURL: string): Promise<string[]> {
-  const problems: string[] = []
-  page.on('pageerror', (error) => problems.push(`błąd skryptu: ${error.message}`))
-  page.on('console', (message) => {
-    if (message.text().startsWith('CSP ')) problems.push(message.text())
-    // o kodzie 404 przeglądarka pisze w konsoli także przy stronie 404; brakujące pliki wyłapuje odpowiedź serwera niżej
-    else if (message.type() === 'error' && !message.text().includes('status of 404')) problems.push(`konsola: ${message.text()}`)
-  })
-  page.on('request', (request) => {
-    if (!request.url().startsWith(`${baseURL}/`)) problems.push(`zapytanie na zewnątrz: ${request.url()}`)
-  })
-  page.on('response', (response) => {
-    if (response.status() >= 400 && !response.url().endsWith(UNKNOWN)) problems.push(`${response.status()}: ${response.url()}`)
-  })
-  await page.addInitScript(() => document.addEventListener('securitypolicyviolation', (event) => console.log(`CSP ${event.violatedDirective}: ${event.blockedURI}`)))
-  return problems
-}
-
 for (const { address, status, title, heading } of PAGES) {
   test.describe(address, () => {
     test('odpowiada właściwym kodem, tytułem i nagłówkiem', async ({ page }) => {
@@ -44,16 +23,15 @@ for (const { address, status, title, heading } of PAGES) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
     })
 
-    test('bez błędów, naruszeń CSP, zapytań na zewnątrz, plików cookie i pamięci przeglądarki', async ({ page, context, baseURL }) => {
-      const problems = await watch(page, baseURL!)
+    test('bez błędów, naruszeń CSP, zapytań na zewnątrz, plików cookie i pamięci przeglądarki', async ({ page, context }) => {
+      const problems = await watchPage(page, new RegExp(`^${UNKNOWN}$`))
       await page.goto(address)
       await fontsReady(page)
       // przewinięcie do końca wczytuje też obrazy odłożone na później
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
       await page.waitForLoadState('networkidle')
       expect(problems).toEqual([])
-      expect(await context.cookies()).toEqual([])
-      expect(await page.evaluate(async () => [localStorage.length, sessionStorage.length, (await indexedDB.databases()).length, (await navigator.serviceWorker?.getRegistrations())?.length ?? 0])).toEqual([0, 0, 0, 0])
+      await expectNothingStored(page, context)
     })
 
     for (const width of [390, 1440]) {
@@ -62,13 +40,7 @@ for (const { address, status, title, heading } of PAGES) {
         await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.goto(address)
         await fontsReady(page)
-        await page.evaluate(AXE)
-        const violations = await page.evaluate(async () => {
-          const { axe } = window as unknown as { axe: { run(context: Document, options: object): Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }
-          const result = await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })
-          return result.violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(' ')).join(', ')}`)
-        })
-        expect(violations).toEqual([])
+        await expectAccessible(page)
       })
     }
 
@@ -90,8 +62,8 @@ for (const { address, status, title, heading } of PAGES) {
   })
 }
 
-test('dane strukturalne nie naruszają polityki CSP', async ({ page, baseURL }) => {
-  const problems = await watch(page, baseURL!)
+test('dane strukturalne nie naruszają polityki CSP', async ({ page }) => {
+  const problems = await watchPage(page)
   await page.goto('/')
   const data = page.locator('script[type="application/ld+json"]')
   expect(JSON.parse((await data.textContent())!)).toMatchObject({ '@type': 'WebSite', url: 'https://integly.pl/' })

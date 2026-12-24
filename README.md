@@ -61,6 +61,13 @@ Wydaje sesja Ansible, z karty wydania w projekcie: `platform-docs/projects/2026-
 VITE_APP_ENV=production VITE_FORMS=all VITE_DOCUMENTS_DATE=RRRR-MM-DD npm run build
 ```
 
+Czego strona potrzebuje od serwera:
+
+- pod nieznanym adresem `404.html` z kodem 404;
+- odpowiedzi na zapytania o fragment pliku (206); bez nich film otwarcia rusza od złej chwili;
+- plików bez nagłówka `Vary: Origin`, bo Safari pobiera z nim krój dwa razy;
+- HTML bez `Cache-Control: no-store`, bo przycisk „wstecz” kasowałby wpisane dane; pliki z `assets/` mają sumę w nazwie i mogą leżeć w pamięci podręcznej rok.
+
 ## Licencje
 
 Krój Onest: licencja OFL, `src/assets/fonts/OFL-Onest.txt`. Obrazy i filmy paczek są własne.
