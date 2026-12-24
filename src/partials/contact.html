@@ -1,0 +1,67 @@
+<section class="contact" id="kontakt" aria-labelledby="contact-title" data-view="form">
+  <div class="contact__intro">
+    <h2 class="title-large" id="contact-title">Kontakt</h2>
+  </div>
+  <div class="contact__body">
+    <noscript><p class="cell no-script">Formularz działa po&nbsp;włączeniu JavaScriptu w&nbsp;przeglądarce.</p></noscript>
+    <form class="card" method="post" aria-labelledby="contact-title" data-topic="contact" data-documents-version="{{documents-version}}">
+      <div class="card__fields">
+        <div class="cell errors" tabindex="-1" hidden>
+          <p class="errors__count"></p>
+          <ul class="errors__list"></ul>
+        </div>
+        <div class="cell field field-half">
+          <label for="contact-person">Imię i&nbsp;nazwisko</label>
+          <input id="contact-person" name="person" type="text" maxlength="200" autocomplete="name" enterkeyhint="next" required aria-describedby="contact-person-error">
+          <p class="error" id="contact-person-error"></p>
+        </div>
+        <div class="cell field field-half field-second-half">
+          <label for="contact-email">E-mail</label>
+          <input id="contact-email" name="email" type="email" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" required aria-describedby="contact-email-error">
+          <p class="error" id="contact-email-error"></p>
+        </div>
+        <div class="cell field">
+          <label for="contact-company">Firma <span class="hint">opcjonalnie</span></label>
+          <input id="contact-company" name="company" type="text" maxlength="200" autocomplete="organization" enterkeyhint="next">
+        </div>
+        <div class="cell field">
+          <label for="contact-message">Wiadomość</label>
+          <textarea id="contact-message" name="message" rows="4" required enterkeyhint="enter" aria-describedby="contact-message-counter contact-message-error"></textarea>
+          <p class="counter" id="contact-message-counter"></p>
+          <p class="error" id="contact-message-error"></p>
+        </div>
+        <input name="attemptId" type="hidden">
+        <p class="honeypot" aria-hidden="true"><label>Faks <input name="fax" type="text" tabindex="-1" autocomplete="off"></label></p>
+
+        <div class="failure">
+          <div class="failure__content">
+            <h3 class="title-large">Wiadomości nie&nbsp;udało się wysłać.</h3>
+            <p class="title-medium"><span data-reason></span>Wpisane dane pozostały w&nbsp;<button class="link-button" type="button" data-back>formularzu</button>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card__bottom">
+        <p class="cell privacy-clause"><span>Dane posłużą do&nbsp;odpowiedzi na&nbsp;wiadomość i&nbsp;załatwienia sprawy.</span> <strong>W&nbsp;każdej chwili można wnieść sprzeciw wobec przetwarzania danych opartego na&nbsp;prawnie uzasadnionym interesie administratora.</strong> <span><span class="reader-only">Dokumenty otwierają się w&nbsp;nowej karcie:</span> <a href="/polityka-prywatnosci/#dane-administratora" target="_blank" rel="noopener">Administrator danych</a>, <a href="/polityka-prywatnosci/" target="_blank" rel="noopener">polityka prywatności</a>, <a href="/zasady-zgloszen/" target="_blank" rel="noopener">zasady</a>.</span></p>
+        <button class="submit" type="submit"><span data-text>Wyślij wiadomość</span><span class="submit__level" data-text aria-hidden="true">Wyślij wiadomość</span></button>
+      </div>
+    </form>
+
+    <div class="receipt">
+      <div class="receipt__content">
+        <h3 class="title-large" tabindex="-1">Wiadomość wysłana</h3>
+        <p class="receipt__caption"><span>Numer wiadomości</span> <span data-time></span></p>
+        <p class="receipt__number" data-number></p>
+        <div class="receipt__next">
+          <p>Odpowiedź przyjdzie na&nbsp;podany adres <span class="no-wrap">e-mail</span>.</p>
+        </div>
+        <div class="receipt__actions">
+          <button class="expander" type="button" aria-expanded="false" aria-controls="contact-copy" data-expand>Treść wiadomości</button>
+          <button type="button" data-print>Wydrukuj</button>
+        </div>
+        <dl class="receipt__fields" id="contact-copy" data-copy hidden></dl>
+        <p class="print-only">integly.pl<br>Zasady zgłoszeń do testów. {{version:zasady-zgloszen}}<br>Polityka prywatności. {{version:polityka-prywatnosci}}</p>
+      </div>
+    </div>
+  </div>
+  <p class="reader-only" role="status" data-announcement></p>
+</section>

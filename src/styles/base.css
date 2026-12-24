@@ -1,0 +1,112 @@
+/*
+  Strona integly.pl: wspólna podstawa wszystkich podstron.
+
+  Zasady wyglądu
+    Płaskie pola stykają się krawędziami: bez cieni, gradientów i zaokrągleń.
+    Zieleń znaczy „teraz”: bieżąca godzina, najnowsze zamówienie, właśnie zmieniona liczba. Poza tym należy tylko do zaproszenia do testów i do wysłania formularza.
+    Jeden krój: Onest (OFL), spokrewniony ze znakiem „integly”.
+    --margin to margines treści; pola sięgają krawędzi okna, a tekst zawsze zaczyna się na --margin.
+*/
+@font-face { font-family: 'Onest'; src: url('../assets/fonts/Onest.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+/* litery innych języków i znaki walut; plik pobiera się dopiero, gdy ktoś wpisze je w formularzu */
+@font-face { font-family: 'Onest'; src: url('../assets/fonts/Onest-other.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+A1-A6, U+A8, U+AA, U+AC, U+AE-B0, U+B2-B6, U+B8-BA, U+BC-D2, U+D4-D6, U+D8-F2, U+F4-103, U+108-117, U+11A-140, U+145-159, U+15C-178, U+17D-17F, U+218-21B, U+1E9E, U+201A, U+201C, U+20AC, U+2116, U+2122; }
+
+:root {
+  --white: #fff;
+  --black: #0a0a0a;
+  --gray: #ededea;
+  --green: #10d974;
+  --muted: #5b5b57;            /* tekst drugiego planu na bieli i szarym: 6,4:1 i 5,5:1 */
+  --muted-on-black: #a3a39d;
+  --line: #d6d6d1;
+  --line-on-black: #2c2c2a;
+  --error: #c4001a;
+  --easing: cubic-bezier(.7, 0, .15, 1);
+
+  --margin: 20px;
+  --header-height: 64px;
+  --text-size: 17px;
+  --small-size: 14px;
+  --title-large: 36px;                  /* nagłówki sekcji */
+  --title-medium: 26px;                  /* zdania o funkcjach, tytuły w polach */
+}
+@media (min-width: 640px) {
+  :root { --margin: max(32px, calc(100vw / 30)); --title-large: clamp(42px, 4.2vw, 96px); --title-medium: clamp(26px, 2.23vw, 52px); }
+}
+@media (min-width: 1180px) {
+  :root { --header-height: max(68px, calc(75 * var(--wide-unit))); --text-size: clamp(17px, 1.39vw, 28px); --small-size: clamp(14px, 1.04vw, 21px); }
+}
+
+/* jednostka otwarcia: 1px przy oknie 1440 × 900; cała kompozycja skaluje się nią razem */
+:root { --wide-unit: clamp(.7px, min(100vw / 1440, 100vh / 900), 1.9px); }
+@supports (height: 1svh) { :root { --wide-unit: clamp(.7px, min(100vw / 1440, 100svh / 900), 1.9px); } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--header-height) + 24px); background: var(--white); }
+body { margin: 0; font-family: 'Onest', 'Helvetica Neue', Arial, sans-serif; font-size: var(--text-size); line-height: 1.45; letter-spacing: -.008em; color: var(--black); background: var(--white); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset, legend { margin: 0; padding: 0; border: 0; }
+h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer; }
+svg, img, canvas, video { display: block; }
+[hidden] { display: none !important; }
+.reader-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+::selection { background: var(--green); color: var(--black); }
+.skip-link { position: fixed; z-index: 30; left: var(--margin); top: 0; padding: 14px 20px; background: var(--green); font-weight: 560; transform: translateY(-110%); }
+.skip-link:focus { transform: none; }
+
+/* wspólne style tekstu */
+.title-large { font-size: var(--title-large); line-height: 1; font-weight: 580; letter-spacing: -.042em; text-wrap: balance; }
+.title-medium { font-size: var(--title-medium); line-height: 1.14; font-weight: 560; letter-spacing: -.03em; text-wrap: balance; }
+.no-wrap { white-space: nowrap; } /* „e-mail” nie łamie się po łączniku */
+.sentence { display: inline-block; text-wrap: balance; } /* gdy zdanie nie mieści się w wierszu, zaczyna się od nowego */
+.sample-label { font-size: var(--small-size); color: var(--muted); white-space: nowrap; }
+
+/* ---------- nagłówek strony: stoi zawsze w tym samym miejscu ---------- */
+.header { position: sticky; z-index: 20; top: 0; height: var(--header-height); display: flex; align-items: stretch; background: var(--white); border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 520; letter-spacing: -.012em; }
+.logo { display: flex; align-items: center; margin-right: auto; padding-inline: var(--margin) 16px; }
+.logo svg { width: auto; height: 27px; overflow: visible; transform: translateY(8%); fill: currentColor; } /* litery bez laski „g” i „y” stoją w środku paska */
+.header__contact { display: flex; align-items: center; padding-inline: 10px; }
+.header__beta { display: flex; align-items: center; padding-inline: 14px; color: var(--white); background: linear-gradient(var(--green), var(--green)) var(--black) no-repeat 0 0 / 0 100%; transition: background-size .35s var(--easing), color .35s var(--easing); white-space: nowrap; }
+.header__beta .wide-only { display: none; }
+@media (min-width: 640px) {
+  .header { font-size: 16px; }
+  .header__beta .wide-only { display: inline; }
+  .header__contact { padding-inline: 28px; }
+  .header__beta { justify-content: center; padding-inline: 32px; }
+}
+@media (min-width: 1180px) {
+  .header { font-size: max(16px, calc(16.5 * var(--wide-unit))); }
+  .logo svg { height: calc(32 * var(--wide-unit)); min-height: 28px; }
+  .header__contact { padding-inline: calc(34 * var(--wide-unit)); }
+  .header__beta { min-width: calc(100vw / 6); }
+}
+@media (max-width: 349.98px) { .header { font-size: 14px; } .logo { padding-right: 8px; } .header__contact { padding-inline: 6px; } .header__beta { padding-inline: 10px; } }
+@media (hover: hover) {
+  .header__beta:hover { background-size: 100% 100%; color: var(--black); }
+  .header__contact:hover { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 1px; }
+}
+.header a:focus-visible { outline-offset: -6px; }
+
+/* ---------- stopka: same dokumenty; adres e-mail i dane firmy stoją tylko w nich, na końcu ---------- */
+.footer { display: grid; gap: 28px; padding: 36px var(--margin) 40px; background: var(--black); color: var(--white); }
+.footer__links { display: grid; gap: 2px; }
+.footer__links a { display: inline-block; padding-block: 11px; text-decoration: underline; text-decoration-color: #6a6a66; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+.footer__trademarks { font-size: var(--small-size); line-height: 1.55; color: var(--muted-on-black); text-wrap: pretty; }
+@media (min-width: 640px) {
+  .footer { padding-block: calc(var(--margin) * .8) var(--margin); }
+  .footer__links { display: flex; flex-wrap: wrap; gap: 0 calc(var(--margin) * .9); }
+}
+@media (min-width: 1000px) {
+  .footer { grid-template-columns: 5fr 7fr; gap: var(--margin); align-items: baseline; }
+  .footer__links { order: 2; justify-content: flex-end; }
+}
+@media (hover: hover) { .footer a:hover { text-decoration-color: var(--green); } }
+
+@media print {
+  .skip-link { display: none; }
+  .status-live, .document__body ul > li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

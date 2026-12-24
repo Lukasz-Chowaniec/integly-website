@@ -1,0 +1,73 @@
+<section class="hero" id="hero" aria-roledescription="karuzela" aria-label="Integly w trzech scenach">
+  <div class="hero__frame">
+    <div class="slogans">
+      <div class="slogan is-current"><span class="reader-only">Wiele kanałów. Jeden porządek.</span><span aria-hidden="true"><span class="slogan__line optical-w"><span>Wiele kan<i>ał</i>ów.</span></span> <span class="slogan__line optical-j"><span>Jeden po<i>r</i>ząde<i>k</i>.</span></span></span></div>
+      <div class="slogan" aria-hidden="true"><span class="reader-only">Każde zamówienie na swoim miejscu.</span><span aria-hidden="true"><span class="slogan__line optical-k"><span>Każde zamó<i>w</i>ienie</span></span> <span class="slogan__line optical-n"><span>na&nbsp;swoim miejscu.</span></span></span></div>
+      <div class="slogan" aria-hidden="true"><span class="reader-only">Sprzedaż na jednym ekranie.</span><span aria-hidden="true"><span class="slogan__line optical-s"><span>Sp<i>r</i>zedaż</span></span> <span class="slogan__line optical-n"><span>na&nbsp;jednym ek<i>r</i>anie.</span></span></span></div>
+    </div>
+    <h1>Integly to nowy system do zarządzania sprzedażą w&nbsp;sklepach internetowych i&nbsp;na&nbsp;platformach marketplace.</h1>
+    <div class="scene-controls" role="group" aria-label="Sceny">
+      <button class="scene-segment" type="button" aria-label="Scena 1 z 3: Wiele kanałów. Jeden porządek." aria-current="true"><span></span></button>
+      <button class="scene-segment" type="button" aria-label="Scena 2 z 3: Każde zamówienie na swoim miejscu."><span></span></button>
+      <button class="scene-segment" type="button" aria-label="Scena 3 z 3: Sprzedaż na jednym ekranie."><span></span></button>
+      <button class="scene-pause" type="button" aria-label="Zatrzymaj animację"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path class="pause-icon" d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/><path class="play-icon" d="M3 1v12l9.5-6z"/></svg></button>
+      <span class="sample-label">Dane przykładowe</span>
+    </div>
+  </div>
+
+  <div class="scenes">
+    <div class="scene parcels is-current" data-scene="parcels" role="group" aria-label="Zamówienia z kilku kanałów na jednej liście, dane przykładowe">
+      <div class="parcels__stream" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 639.98px)" srcset="/src/assets/images/parcels-phone.webp">
+          <img src="/src/assets/images/parcels-1300.webp" srcset="/src/assets/images/parcels-1300.webp 1x, /src/assets/images/parcels-2600.webp 2x" width="1300" height="1050" alt="" fetchpriority="high">
+        </picture>
+        <video muted playsinline loop preload="none"></video>
+      </div>
+      <div class="parcels__list">
+        <div class="parcels__total"><span><b data-orders>1&nbsp;045</b> <span data-orders-word>zamówień</span><span class="today"> dzisiaj</span></span><span><b data-amount>324&nbsp;077&nbsp;zł</b></span><span class="sample-label">Dane przykładowe</span></div>
+        <ol class="parcels__rows">{{orders}}</ol>
+      </div>
+    </div>
+
+    <div class="scene dots" data-scene="dots" role="group" aria-label="Zamówienia dzisiaj według godzin, dane przykładowe" inert>
+      <canvas class="dots__canvas" data-day aria-hidden="true"></canvas>
+      <canvas class="dots__canvas" data-flight aria-hidden="true"></canvas>
+      <div class="dots__summary" data-summary>
+        <div class="dots__title">Zamówienia dzisiaj</div>
+        <div class="sample-label">Dane przykładowe</div>
+        <div class="dots__count" data-count></div>
+        <div class="dots__amount" data-amount></div>
+        <div class="dots__legend"><span><i></i>=&nbsp;1&nbsp;zamówienie</span><span><i class="is-hollow"></i>średnia z&nbsp;7&nbsp;dni</span></div>
+      </div>
+      <div class="dots__callout" data-callout aria-hidden="true"></div>
+      <div class="dots__value" data-value aria-hidden="true"></div>
+      <div class="dots__chart" data-chart><div class="dots__hours" data-hours role="group" aria-label="Zamówienia według godzin"></div></div>
+      <div class="dots__axis" data-axis aria-hidden="true"></div>
+    </div>
+
+    <div class="scene dashboard" data-scene="dashboard" role="group" aria-label="Przegląd zamówień, dane przykładowe" inert>
+      <section class="dashboard__panel dashboard__amount-panel">
+        <h2>Wartość zamówień dzisiaj</h2>
+        <div class="dashboard__total"><span class="placeholder" data-placeholder aria-hidden="true"></span><span class="digits" data-total></span><span class="currency">&nbsp;zł</span></div>
+        <div class="sample-label">Dane przykładowe</div>
+      </section>
+      <section class="dashboard__panel dashboard__list-panel">
+        <h2>Ostatnie zamówienia</h2>
+        <div class="sample-label">Dane przykładowe</div>
+        <div class="dashboard__window"><ol class="dashboard__rows" data-rows></ol><div class="dashboard__latest" data-latest aria-hidden="true"></div></div>
+      </section>
+      <section class="dashboard__panel dashboard__hours-panel">
+        <h2>Zamówienia dzisiaj</h2>
+        <div class="dashboard__legend"><span>według godzin</span><span><i></i>średnia z&nbsp;7&nbsp;dni</span></div>
+        <div class="dashboard__count" data-count></div>
+        <div class="dashboard__bars" data-bars role="img"></div>
+      </section>
+      <section class="dashboard__panel dashboard__channels-panel">
+        <h2>Kanały sprzedaży</h2>
+        <div class="dashboard__columns" aria-hidden="true"><span></span><span>Zamówienia</span><span>Wartość</span></div>
+        <ul class="dashboard__shares" data-shares></ul>
+      </section>
+    </div>
+  </div>
+</section>

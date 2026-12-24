@@ -1,0 +1,8 @@
+/*
+  Arkusze strony głównej. Kolejność ma znaczenie: przy równej wadze selektora wygrywa późniejszy.
+  Podstrona ma jeden taki zestaw zamiast kilku znaczników <link>, bo Vite wydziela arkusz wspólny dla kilku podstron i wstawia go na końcu.
+*/
+@import '../base.css';
+@import '../hero.css';
+@import '../sections.css';
+@import '../form.css';

@@ -1,0 +1,5 @@
+/* Przeglądarka bez skryptów: stoi pierwsza scena, więc przełącznik i pauza są zbędne. */
+.scene-segment, .scene-pause { display: none; }
+.profit__dots { display: none; }
+.card { display: none; }
+.no-script { font-size: var(--title-medium); font-weight: 560; letter-spacing: -.03em; line-height: 1.2; color: var(--black); }

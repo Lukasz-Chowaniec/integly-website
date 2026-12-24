@@ -1,0 +1,83 @@
+/* Długi tekst: polityka prywatności, zasady zgłoszeń. Tytuł w skali otwarcia, spis po lewej, jedna spokojna kolumna tekstu. */
+.document { padding: 44px var(--margin) 88px; }
+.document__title { font-size: clamp(38px, 11.4vw, 60px); line-height: 1; font-weight: 580; letter-spacing: -.045em; text-wrap: balance; margin-left: -.04em; }
+.document__version { margin-top: 18px; color: var(--muted); }
+.document__toc { margin-top: 40px; border-top: 1px solid var(--line); }
+.document__toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: center; min-height: 48px; padding-block: 8px; border-bottom: 1px solid var(--line); line-height: 1.3; }
+.document__toc span { color: var(--muted); }
+.document__body { margin-top: 64px; max-width: 42em; line-height: 1.6; }
+.document__body > * + *, .document__company > * + * { margin-top: 1em; }
+.document__body h2 { font-size: var(--title-medium); line-height: 1.16; font-weight: 560; letter-spacing: -.03em; text-wrap: balance; scroll-margin-top: calc(var(--header-height) + 28px); }
+.document__body h2 .number { margin-right: .45em; color: var(--muted); font-weight: 460; }
+.document__body * + h2 { margin-top: 2.1em; }
+.document__body h3 { margin-top: 1.8em; font-weight: 600; letter-spacing: -.015em; }
+.document__body h3 + * { margin-top: .5em; }
+.document__body a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: #8b8b87; overflow-wrap: anywhere; }
+.document__body strong { font-weight: 600; }
+.document__body ul > li, .document__body ol > li { position: relative; padding-left: 1.5em; }
+.document__body li + li { margin-top: .5em; }
+.document__body ul > li::before { content: ''; position: absolute; left: .2em; top: .62em; width: .36em; height: .36em; border-radius: 50%; background: var(--black); }
+.document__body ol { counter-reset: lp; }
+.document__body ol > li { counter-increment: lp; padding-left: 1.9em; }
+.document__body ol > li::before { content: counter(lp) '.'; position: absolute; left: 0; color: var(--muted); }
+/* tabela na telefonie układa się w bloki: nazwa kolumny nad wartością */
+.document__table { border-top: 1px solid var(--line); }
+.document__table table, .document__table tbody, .document__table tr, .document__table td, .document__table th { display: block; }
+.document__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.document__table tr { padding-block: 18px; border-bottom: 1px solid var(--line); }
+.document__table tbody th { font-weight: 600; text-align: left; line-height: 1.4; }
+.document__table td { margin-top: 8px; line-height: 1.5; }
+.document__table td::before { content: attr(data-column); display: block; font-size: var(--small-size); color: var(--muted); }
+/* dane firmy: ostatni punkt dokumentu, jedyne miejsce, w którym stoją */
+.document__body > .document__company { margin-top: 3.4em; padding: 26px 24px 28px; background: var(--gray); }
+.document__company h2 + p { margin-top: .9em; }
+@media (min-width: 700px) {
+  .document { padding-block: clamp(52px, 5.4vw, 120px) clamp(96px, 10vw, 220px); }
+  .document__title { font-size: clamp(60px, 6.67vw, 150px); }
+  /* do trzech kolumn: zwykła tabela */
+  .document__table:not(.document__table--stacked) table { display: table; width: 100%; border-collapse: collapse; }
+  .document__table:not(.document__table--stacked) thead { display: table-header-group; position: static; clip-path: none; }
+  .document__table:not(.document__table--stacked) thead th { display: table-cell; padding: 12px 20px 12px 0; font-size: var(--small-size); font-weight: 400; color: var(--muted); text-align: left; border-bottom: 1px solid var(--line); }
+  .document__table:not(.document__table--stacked) tbody { display: table-row-group; }
+  .document__table:not(.document__table--stacked) tr { display: table-row; }
+  .document__table:not(.document__table--stacked) :is(tbody th, td) { display: table-cell; margin: 0; padding: 16px 20px 16px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .document__table:not(.document__table--stacked) td::before { content: none; }
+  /* cztery kolumny i więcej: pierwsza staje się tytułem wiersza, pozostałe stoją pod nim obok siebie */
+  .document__table--stacked tbody tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 28px; padding-block: 24px; }
+  .document__table--stacked tbody th { grid-column: 1 / -1; }
+  .document__table--stacked td { margin: 0; }
+  .document__table--stacked td::before { margin-bottom: .3em; }
+  .document__company { padding: 34px 36px 36px; }
+}
+@media (min-width: 1000px) {
+  .document { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--margin); }
+  .document__top { grid-column: 1 / -1; }
+  .document__toc { position: sticky; top: calc(var(--header-height) + 32px); align-self: start; margin-top: clamp(64px, 6.4vw, 140px); max-width: 21em; max-height: calc(100vh - var(--header-height) - 64px); overflow: auto; }
+  .document__toc a { min-height: 44px; }
+  .document__body { margin-top: clamp(64px, 6.4vw, 140px); }
+}
+@media (hover: hover) { .document__toc a:hover, .document__body a:hover { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+
+/* ---------- nie ma takiej strony ---------- */
+.not-found { position: relative; display: flex; flex-direction: column; padding: 44px var(--margin) 0; overflow: clip; }
+body:has(> .not-found) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; } /* stopka zawsze stoi na dole okna */
+body:has(> .not-found) > .not-found { flex: 1 0 auto; }
+.not-found h1, .not-found p { position: relative; z-index: 1; }
+.not-found p { margin-top: 20px; }
+.not-found a { display: inline-block; padding-block: 10px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.not-found img { width: 132vw; height: auto; margin: auto -22vw 0 auto; }
+@media (min-width: 700px) {
+  .not-found { min-height: 62vh; padding-top: clamp(52px, 5.4vw, 120px); }
+  .not-found img { position: absolute; right: -4vw; bottom: -6vh; width: min(74vw, 112vh); margin: 0; }
+}
+
+/* ---------- wydruk i zapis do PDF: sam dokument ---------- */
+@media print {
+  .header, .footer, .skip-link, .document__toc { display: none; }
+  .document { display: block; padding: 0; font-size: 10.5pt; }
+  .document__title { font-size: 26pt; }
+  .document__body { max-width: none; margin-top: 18pt; line-height: 1.45; }
+  .document__body h2 { font-size: 14pt; break-after: avoid; }
+  .document__table tr, .document__company { break-inside: avoid; }
+  .document__body > .document__company { margin-top: 20pt; padding: 0; background: none; }
+}

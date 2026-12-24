@@ -1,0 +1,160 @@
+<section class="beta" id="zgloszenie" aria-labelledby="beta-title" data-view="form">
+  <div class="beta__intro">
+    <h2 class="title-large" id="beta-title">Testy zamknięte</h2>
+    <p>Trwają zapisy dla&nbsp;firm, które prowadzą sklep internetowy lub sprzedają na&nbsp;platformach marketplace.</p>
+    <p>Udział jest bezpłatny, a&nbsp;liczba miejsc ograniczona. Odpowiedź otrzymają tylko wybrane firmy. Zakres i&nbsp;czas testów zostaną z&nbsp;nimi uzgodnione. Zgłoszenie nie oznacza przyjęcia do&nbsp;testów ani zawarcia umowy o&nbsp;korzystanie z&nbsp;Integly.</p>
+    <p class="beta__notes">Zgłoszenie jest przechowywane do zakończenia wyboru firm, najdłużej 12&nbsp;miesięcy. <span class="beta__required">Pola bez dopisku „opcjonalnie” są wymagane.</span></p>
+  </div>
+
+  <div class="beta__body">
+    <noscript><p class="cell no-script">Formularz działa po&nbsp;włączeniu JavaScriptu w&nbsp;przeglądarce.</p></noscript>
+    <form class="card" method="post" aria-labelledby="beta-title" data-topic="beta_test" data-documents-version="{{documents-version}}">
+      <div class="card__fields">
+        <div class="cell errors" tabindex="-1" hidden>
+          <p class="errors__count"></p>
+          <ul class="errors__list"></ul>
+        </div>
+
+        <div class="cell field field-company">
+          <label for="beta-company">Nazwa firmy</label>
+          <input id="beta-company" name="company" type="text" maxlength="200" autocomplete="organization" enterkeyhint="next" required aria-describedby="beta-company-error">
+          <p class="error" id="beta-company-error"></p>
+        </div>
+        <div class="cell field field-tax-id">
+          <label for="beta-taxId">NIP</label>
+          <input id="beta-taxId" name="taxId" type="text" maxlength="30" inputmode="numeric" spellcheck="false" enterkeyhint="next" required aria-describedby="beta-taxId-error">
+          <p class="error" id="beta-taxId-error"></p>
+        </div>
+        <div class="cell field field-street">
+          <label for="beta-street">Ulica i&nbsp;numer</label>
+          <input id="beta-street" name="street" type="text" maxlength="200" autocomplete="address-line1" enterkeyhint="next" required aria-describedby="beta-street-error">
+          <p class="error" id="beta-street-error"></p>
+        </div>
+        <div class="cell field field-postal-code">
+          <label for="beta-postalCode">Kod pocztowy</label>
+          <input id="beta-postalCode" name="postalCode" type="text" maxlength="10" inputmode="numeric" autocomplete="postal-code" enterkeyhint="next" required aria-describedby="beta-postalCode-error">
+          <p class="error" id="beta-postalCode-error"></p>
+        </div>
+        <div class="cell field field-city">
+          <label for="beta-city">Miejscowość</label>
+          <input id="beta-city" name="city" type="text" maxlength="100" autocomplete="address-level2" enterkeyhint="next" required aria-describedby="beta-city-error">
+          <p class="error" id="beta-city-error"></p>
+        </div>
+        <div class="cell field select-field field-industry">
+          <label for="beta-industry">Branża</label>
+          <select id="beta-industry" name="industry" required aria-describedby="beta-industry-error">
+            <option value="" hidden></option>
+            <option>Dom i ogród</option>
+            <option>Dziecko</option>
+            <option>Elektronika</option>
+            <option>Książki i kultura</option>
+            <option>Moda</option>
+            <option>Motoryzacja</option>
+            <option>Narzędzia i przemysł</option>
+            <option>Sport i turystyka</option>
+            <option>Zdrowie i uroda</option>
+            <option>Zwierzęta</option>
+            <option>Żywność</option>
+            <option>Inna</option>
+          </select>
+          <p class="error" id="beta-industry-error"></p>
+        </div>
+        <div class="cell field field-other-industry" hidden>
+          <label for="beta-otherIndustry" data-label="Branża">Jaka?</label>
+          <input id="beta-otherIndustry" name="otherIndustry" type="text" maxlength="100" enterkeyhint="next" required aria-describedby="beta-otherIndustry-error">
+          <p class="error" id="beta-otherIndustry-error"></p>
+        </div>
+        <div class="cell field field-website">
+          <label for="beta-website">Strona lub sklep internetowy <span class="hint">opcjonalnie</span></label>
+          <input id="beta-website" name="website" type="text" maxlength="500" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-describedby="beta-website-error">
+          <p class="error" id="beta-website-error"></p>
+        </div>
+
+        <div class="cell choice-field" role="group" aria-labelledby="beta-channels-label" aria-describedby="beta-channels-error">
+          <p class="caption" id="beta-channels-label">Kanały sprzedaży <span class="hint">jeden lub&nbsp;więcej</span></p>
+          <div class="options">
+            <label class="option"><input id="beta-channels" name="channels" type="checkbox" value="Sklep internetowy"><span>Sklep internetowy</span></label>
+            <label class="option"><input name="channels" type="checkbox" value="Allegro"><span>Allegro</span></label>
+            <label class="option"><input name="channels" type="checkbox" value="Inne platformy marketplace"><span>Inne platformy marketplace</span></label>
+            <label class="option"><input name="channels" type="checkbox" value="Sklep stacjonarny"><span>Sklep stacjonarny</span></label>
+          </div>
+          <p class="error" id="beta-channels-error"></p>
+        </div>
+        <div class="cell choice-field field-monthly-orders" role="radiogroup" aria-required="true" aria-labelledby="beta-monthlyOrders-label" aria-describedby="beta-monthlyOrders-error">
+          <p class="caption" id="beta-monthlyOrders-label">Miesięczna liczba zamówień</p>
+          <div class="options">
+            <label class="option"><input id="beta-monthlyOrders" name="monthlyOrders" type="radio" value="do 100"><span>do&nbsp;100</span></label>
+            <label class="option"><input name="monthlyOrders" type="radio" value="100–1 000"><span>100–1&nbsp;000</span></label>
+            <label class="option"><input name="monthlyOrders" type="radio" value="1 000–10 000"><span>1&nbsp;000–10&nbsp;000</span></label>
+            <label class="option"><input name="monthlyOrders" type="radio" value="ponad 10 000"><span>ponad 10&nbsp;000</span></label>
+          </div>
+          <p class="error" id="beta-monthlyOrders-error"></p>
+        </div>
+        <div class="cell field">
+          <label for="beta-software">Program magazynowy lub sprzedażowy <span class="hint">opcjonalnie</span></label>
+          <input id="beta-software" name="software" type="text" maxlength="200" enterkeyhint="next">
+        </div>
+
+        <div class="cell field field-person">
+          <label for="beta-person">Imię i&nbsp;nazwisko</label>
+          <input id="beta-person" name="person" type="text" maxlength="200" autocomplete="name" enterkeyhint="next" required aria-describedby="beta-person-error">
+          <p class="error" id="beta-person-error"></p>
+        </div>
+        <div class="cell field field-position">
+          <label for="beta-position">Stanowisko <span class="hint">opcjonalnie</span></label>
+          <input id="beta-position" name="position" type="text" maxlength="200" autocomplete="organization-title" enterkeyhint="next">
+        </div>
+        <div class="cell field field-email">
+          <label for="beta-email">E-mail</label>
+          <input id="beta-email" name="email" type="email" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" required aria-describedby="beta-email-error">
+          <p class="error" id="beta-email-error"></p>
+        </div>
+        <div class="cell field field-phone">
+          <label for="beta-phone">Telefon</label>
+          <input id="beta-phone" name="phone" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" enterkeyhint="next" required aria-describedby="beta-phone-error">
+          <p class="error" id="beta-phone-error"></p>
+        </div>
+        <div class="cell field">
+          <label for="beta-message">Wiadomość <span class="hint">opcjonalnie, bez danych klientów</span></label>
+          <textarea id="beta-message" name="message" rows="3" enterkeyhint="enter" aria-describedby="beta-message-counter beta-message-error"></textarea>
+          <p class="counter" id="beta-message-counter"></p>
+          <p class="error" id="beta-message-error"></p>
+        </div>
+
+        <input name="attemptId" type="hidden">
+        <p class="honeypot" aria-hidden="true"><label>Faks <input name="fax" type="text" tabindex="-1" autocomplete="off"></label></p>
+
+        <div class="failure">
+          <div class="failure__content">
+            <h3 class="title-large">Zgłoszenia nie&nbsp;udało się wysłać.</h3>
+            <p class="title-medium"><span data-reason></span>Wpisane dane pozostały w&nbsp;<button class="link-button" type="button" data-back>formularzu</button>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card__bottom">
+        <p class="cell privacy-clause"><span>Dane posłużą do&nbsp;wyboru firm do&nbsp;testów i&nbsp;kontaktu z&nbsp;nimi (prawnie uzasadniony interes administratora).</span> <span>Wysłanie zgłoszenia oznacza prośbę o&nbsp;kontakt w&nbsp;tej sprawie <span class="no-wrap">e-mailem</span> lub telefonicznie.</span> <strong>W&nbsp;każdej chwili można wnieść sprzeciw wobec przetwarzania danych.</strong> <span><span class="reader-only">Dokumenty otwierają się w&nbsp;nowej karcie:</span> <a href="/polityka-prywatnosci/#dane-administratora" target="_blank" rel="noopener">Administrator danych</a>, <a href="/polityka-prywatnosci/" target="_blank" rel="noopener">polityka prywatności</a>, <a href="/zasady-zgloszen/" target="_blank" rel="noopener">zasady zgłoszeń</a>.</span></p>
+        <button class="submit" type="submit"><span data-text>Wyślij zgłoszenie</span><span class="submit__level" data-text aria-hidden="true">Wyślij zgłoszenie</span></button>
+      </div>
+    </form>
+
+    <div class="receipt">
+      <div class="receipt__content">
+        <h3 class="title-large" tabindex="-1">Zgłoszenie wysłane</h3>
+        <p class="receipt__caption"><span>Numer zgłoszenia</span> <span data-time></span></p>
+        <p class="receipt__number" data-number></p>
+        <div class="receipt__next">
+          <p>Potwierdzenie nie przychodzi <span class="no-wrap">e-mailem</span>. Odpowiedź otrzymają tylko wybrane firmy, <span class="no-wrap">e-mailem</span> lub telefonicznie.</p>
+          <p>Zgłoszenie można wycofać przez <a href="#kontakt">formularz kontaktowy</a>. Wystarczą numer i&nbsp;adres <span class="no-wrap">e-mail</span> ze&nbsp;zgłoszenia.</p>
+        </div>
+        <div class="receipt__actions">
+          <button class="expander" type="button" aria-expanded="false" aria-controls="beta-copy" data-expand>Treść zgłoszenia</button>
+          <button type="button" data-print>Wydrukuj</button>
+        </div>
+        <dl class="receipt__fields" id="beta-copy" data-copy hidden></dl>
+        <p class="print-only">integly.pl<br>Zasady zgłoszeń do testów. {{version:zasady-zgloszen}}<br>Polityka prywatności. {{version:polityka-prywatnosci}}</p>
+      </div>
+    </div>
+  </div>
+  <p class="reader-only" role="status" data-announcement></p>
+</section>

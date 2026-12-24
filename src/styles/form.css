@@ -1,0 +1,242 @@
+/*
+  Karta z formularzem: zgłoszenie do testów i ten sam wzór w kontakcie.
+  Karta jest złożona z komórek jak dobrze zaprojektowany druk: podpis u góry, pod nim duży, wpisywany tekst, między komórkami czarna linia 1px.
+  Cała komórka jest obszarem kliknięcia, a fokus obrysowuje ją od środka.
+
+  --columns     ile kolumn ma siatka karty; komórka podaje --from (pierwsza kolumna) i --span (ile zajmuje)
+  --block-width szerokość czarnego bloku w nagłówku strony; przycisk na dole karty i prawa kolumna stoją dokładnie pod nim
+  --card-side   odstęp tekstu od lewej krawędzi karty; na telefonie karta sięga krawędzi okna, więc tekst stoi na --margin
+  --cell-start  odstęp w danej komórce: przy krawędzi karty --card-side, w dalszych kolumnach --cell-side
+  --form-unit   skala na komputerze: 1px przy oknie 1440
+*/
+.beta, .contact {
+  --field-size: 19px; --cell-side: 20px; --cell-top: 14px; --cell-bottom: 15px; --card-side: var(--margin); --section-top: 56px; --block-width: max(226px, calc(100vw / 6)); --gray-line: #8b8b87;
+}
+.beta { padding-block: var(--section-top) 64px; background: var(--green); scroll-margin-top: -24px; } /* odnośnik z nagłówka zatrzymuje zieleń równo pod paskiem */
+.beta__intro { padding: 0 var(--margin) 40px; }
+.beta__intro p { max-width: 25em; margin-top: 1em; text-wrap: pretty; }
+.beta__intro h2 + p { margin-top: 1.3em; }
+.beta__intro .beta__notes { max-width: 30em; margin-top: 1.4em; font-size: var(--small-size); line-height: 1.5; text-wrap: pretty; }
+[data-view='receipt'] .beta__required { display: none; }
+.beta__intro h2, .receipt h3 { margin-top: -.1135em; } /* góra wersalików stoi na krawędzi karty */
+.beta__intro ::selection, .receipt ::selection { background: var(--black); color: var(--green); } /* zwykłe zaznaczenie jest zielone, więc na zieleni by zniknęło */
+.beta__body, .contact__body { display: grid; }
+.card, .receipt { grid-area: 1 / 1; min-width: 0; }
+
+/* ---------- komórki ---------- */
+.card, .card__fields, .card__bottom { display: grid; gap: 1px; background: var(--black); }
+.card { grid-template-columns: minmax(0, 1fr); align-self: start; outline: none; -webkit-tap-highlight-color: transparent; } /* dotknięcie widać po obrysie, czerni albo zieleni */
+.card__fields { --columns: 12; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.card__bottom { --columns: 1; }
+.cell {
+  --from: 1; --span: var(--columns);
+  --cell-start: max(var(--cell-side), calc(var(--card-side) - (var(--from) - 1) * 200px));
+  position: relative; display: flex; flex-direction: column; min-width: 0; grid-column: var(--from) / span var(--span);
+  padding: var(--cell-top) var(--cell-side) var(--cell-bottom) var(--cell-start); background: var(--white);
+}
+.cell > :is(label, .caption) { display: flex; flex-wrap: wrap; column-gap: .65em; font-size: var(--small-size); font-weight: 500; line-height: 1.3; }
+.hint { font-weight: 400; color: var(--muted); }
+.field > label::after { content: ''; position: absolute; inset: 0; cursor: text; }
+.field > :is(input, select, textarea) {
+  position: relative; z-index: 1; display: block; width: auto; min-width: 0; height: calc(1.4em + 3px + var(--cell-bottom)); margin: 0 calc(-1 * var(--cell-side)) calc(-1 * var(--cell-bottom)) calc(-1 * var(--cell-start)); padding: 3px var(--cell-side) var(--cell-bottom) var(--cell-start);
+  border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; appearance: none; resize: none;
+  font: inherit; font-size: var(--field-size); font-weight: 560; line-height: 1.4; letter-spacing: -.024em; color: inherit;
+}
+.field > textarea { height: auto; min-height: calc(4.2em + 3px + var(--cell-bottom)); field-sizing: content; }
+.field > :autofill { background-clip: text; -webkit-text-fill-color: var(--black); } /* bez niebieskiego tła przeglądarki */
+/* obrys zakrywa linie wokół komórki, więc ma wszędzie 3px; przy krawędzi karty linii nie ma i obrys zostaje w środku */
+.field:focus-within::after { content: ''; position: absolute; z-index: 3; inset: -1px max(-1px, calc((var(--from) + var(--span) - 1 - var(--columns)) * 1px)) -1px max(-1px, calc((1 - var(--from)) * 1px)); border: 3px solid var(--black); pointer-events: none; }
+
+.select-field > select { height: calc(1.3 * var(--small-size) + var(--cell-top) + 1.4em + 3px + var(--cell-bottom)); margin-top: calc(-1.3 * var(--small-size) - var(--cell-top)); padding-top: calc(1.3 * var(--small-size) + var(--cell-top) + 3px); padding-right: calc(var(--cell-side) + 1.2em); cursor: pointer; }
+.select-field::before { content: ''; position: absolute; right: calc(var(--cell-side) + 2px); top: calc(var(--cell-top) + 1.3 * var(--small-size) + .55 * var(--field-size)); --chevron-stroke: max(2px, calc(2 * var(--form-unit, 1px))); width: calc(4.5 * var(--chevron-stroke)); aspect-ratio: 1; border: solid; border-width: 0 var(--chevron-stroke) var(--chevron-stroke) 0; transform: rotate(45deg); }
+.counter { position: absolute; right: var(--cell-side); top: var(--cell-top); font-size: var(--small-size); line-height: 1.3; color: var(--muted); }
+
+/* rozwinięta lista w wyglądzie karty, dwie kolumny bez przewijania; na dotyku i w przeglądarkach bez base-select zostaje systemowa */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    .select-field > select, .select-field > select::picker(select) { appearance: base-select; }
+    .select-field > select::picker-icon { display: none; }
+    .select-field > select::picker(select) { width: calc(anchor-size(width) + 1px); min-width: 23.7em; margin: -3px 0; padding: 0; position-try-order: normal; border: 3px solid var(--black); border-radius: 0; background: var(--white); box-shadow: none; }
+    .select-field > select::picker(select):popover-open { display: grid; grid: repeat(6, auto) / auto-flow 1fr; } /* zamknięta zostaje display: none, inaczej łapie tabulator */
+    .select-field option { padding: calc(7.2 * var(--form-unit, 1px)) var(--cell-side) calc(7.2 * var(--form-unit, 1px)) calc(var(--cell-start) - 3px); font-size: calc(var(--field-size) * .86); font-weight: 520; line-height: 1.35; white-space: nowrap; }
+    .select-field option::checkmark { display: none; }
+    .select-field option:is(:hover, :focus-visible) { background: var(--gray); outline: none; }
+    .select-field option:checked { background: var(--black); color: var(--white); }
+  }
+}
+
+/* ---------- wybory: linie między przyciskami są szare, więc dwa zaznaczone obok siebie nadal widać osobno ---------- */
+.choice-field { padding: 0; }
+.choice-field > .caption { padding: var(--cell-top) var(--cell-side) 13px var(--cell-start); }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; padding-top: 1px; background: var(--gray-line); }
+.option { position: relative; display: grid; font-size: clamp(15.5px, 4.4vw, 17px); font-weight: 520; line-height: 1.25; letter-spacing: -.016em; cursor: pointer; }
+.option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.option span { display: grid; align-items: center; min-height: 64px; padding: 10px var(--cell-side); background: linear-gradient(var(--black), var(--black)) var(--white) no-repeat 0 0 / 0 100%; transition: background-size .28s var(--easing), color .28s var(--easing); }
+.option:nth-child(odd) span { padding-left: var(--cell-start); }
+.option :checked + span { background-size: 100% 100%; color: var(--white); }
+.option :focus-visible + span { outline: 3px solid var(--black); outline-offset: -3px; }
+.option :checked:focus-visible + span { outline-color: var(--white); outline-offset: -7px; }
+
+/* ---------- błędy: czerwona linia pod polem, pod nią komunikat ---------- */
+.error { position: relative; margin-top: var(--cell-bottom); padding-top: 8px; font-size: var(--small-size); font-weight: 500; line-height: 1.35; color: var(--error); text-wrap: pretty; }
+.error:empty:not(.was-shown) { display: none; }
+.error.was-shown { min-height: calc(1.35em + 8px); } /* poprawione pole nie zmienia wysokości karty pod ręką */
+.error:not(:empty)::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--cell-side)) auto calc(-1 * var(--cell-start)); border-top: 3px solid; }
+.choice-field > .error { margin-top: 0; padding: 11px var(--cell-side) 12px var(--cell-start); }
+.choice-field > .error::before { inset-inline: 0; }
+.errors { outline: none; }
+.errors__count { font-size: var(--title-medium); font-weight: 560; letter-spacing: -.03em; line-height: 1.14; color: var(--error); }
+.is-complete .errors__count { color: inherit; }
+.errors__list { display: flex; flex-wrap: wrap; gap: 0 1.2em; margin-top: 4px; }
+.errors__list a { display: block; padding-block: 3px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.errors__list .is-corrected a { color: var(--muted); text-decoration-line: line-through; }
+
+/* ---------- dół karty ---------- */
+.privacy-clause { display: block; padding-block: 18px 20px; font-size: var(--small-size); line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+.privacy-clause > * { display: inline-block; } /* każde zdanie od nowego wiersza */
+.privacy-clause strong { font-weight: 560; color: var(--black); } /* prawo sprzeciwu ma być wyróżnione: RODO, art. 21 ust. 4 */
+.privacy-clause a { color: var(--black); }
+.privacy-clause a, .link-button, .receipt a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+/* zieleń podnosi się w przycisku od dołu; napis jest w nim dwa razy, żeby na zieleni był czarny; 1px zapasu zakrywa czerń na ułamku piksela */
+.submit { position: relative; min-height: 76px; font-size: var(--field-size); font-weight: 560; letter-spacing: -.02em; background: var(--black); color: var(--white); }
+.submit__level { position: absolute; inset: 0 0 -1px; display: grid; place-items: center; padding-bottom: 1px; background: var(--green); color: var(--black); clip-path: inset(100% 0 0); transition: clip-path .35s var(--easing); }
+.submit:focus-visible { outline-offset: -8px; }
+[data-sending] .submit { cursor: default; outline-color: var(--black); }
+[data-sending] .submit__level { clip-path: inset(8% 0 0); animation: level-rise 3s cubic-bezier(.15, .55, .2, 1); } /* zawsze od dołu, także gdy najechany przycisk jest już zielony */
+@keyframes level-rise { from { clip-path: inset(100% 0 0); } }
+.honeypot { position: absolute; left: -200vw; }
+
+/* ---------- awaria: zdanie w miejscu pól, przycisk pod nim ---------- */
+.failure, [data-view='failure'] .card__fields > .cell { display: none; }
+[data-view='failure'] .failure { display: block; }
+[data-view='failure'] .card { gap: 0; } /* czerwona linia zastępuje czarną */
+.failure { grid-column: 1 / -1; padding: 24px var(--cell-side) 32px var(--card-side); background: var(--white); border-bottom: 3px solid var(--error); }
+.failure .title-medium { margin-top: .8em; }
+.link-button { letter-spacing: inherit; }
+
+/* ---------- potwierdzenie: ta sama karta, tyle że cała zielona; zieleń wylewa się z przycisku ---------- */
+.receipt { display: none; position: relative; z-index: 4; color: var(--black); background: var(--green); }
+[data-view='receipt'] .receipt, .is-flooding .receipt { display: block; }
+[data-view='receipt'] .card { display: none; }
+.receipt__content { position: sticky; top: calc(var(--header-height) + 24px); display: flow-root; }
+.receipt h3 { padding-inline: var(--card-side); outline: none; }
+.receipt__caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1em; margin-top: 26px; padding: 14px var(--cell-side) 0 var(--card-side); border-top: 1px solid; font-size: var(--small-size); font-weight: 500; line-height: 1.3; }
+/* jedno kliknięcie zaznacza cały numer; odstęp u góry mieści pole zaznaczenia, które przy tym kroju jest wyższe od wiersza */
+.receipt__number { padding: .0875em var(--cell-side) 16px var(--card-side); font-size: calc((100vw - 2 * var(--margin)) / 5); font-weight: 580; font-kerning: none; letter-spacing: .015em; line-height: 1.1; white-space: nowrap; -webkit-user-select: all; user-select: all; }
+.receipt__next > * { padding: 16px var(--cell-side) 18px var(--card-side); border-top: 1px solid; text-wrap: balance; }
+.receipt__next > :only-child { grid-column: 1 / -1; }
+.receipt__actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-block: 1px solid; }
+.receipt__actions button { min-height: 60px; padding: 0 var(--cell-side) 0 var(--card-side); font-weight: 560; letter-spacing: -.016em; text-align: left; transition: background-color .2s, color .2s; }
+.receipt__actions button + button { padding-left: var(--cell-side); border-left: 1px solid; }
+.receipt__actions button:focus-visible { outline-offset: -6px; }
+.expander { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.expander::after { content: ''; flex: none; width: 9px; aspect-ratio: 1; margin: -5px 4px 0; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.expander[aria-expanded='true']::after { margin-top: 5px; transform: rotate(225deg); }
+.receipt__fields > div { min-width: 0; padding: var(--cell-top) var(--cell-side) var(--cell-bottom) var(--card-side); border-bottom: 1px solid; }
+.receipt__fields dt { font-size: var(--small-size); font-weight: 500; line-height: 1.3; }
+.receipt__fields dd { margin-top: 3px; font-weight: 560; letter-spacing: -.016em; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
+.print-only { display: none; }
+.contact .receipt__content { padding-top: 26px; } /* na czerni zieleń ma krawędź, więc tekst odsuwa się od niej do środka */
+
+@media (hover: hover) {
+  .field:hover:not(:focus-within), .option:hover :not(:checked) + span { background-color: var(--gray); }
+  :not([data-sending]) > * > .card .submit:hover .submit__level { clip-path: inset(0); }
+  .receipt__actions button:hover { background: var(--black); color: var(--green); }
+}
+
+@media (max-width: 699.98px) {
+  .field-postal-code, .has-other-industry .field-industry { --span: 5; }
+  .field-city, .field-other-industry { --from: 6; --span: 7; }
+}
+@media (max-width: 339.98px) {
+  .field-postal-code { --span: 6; } /* podpis mieści się w jednym wierszu, więc obie wartości stoją równo */
+  .field-city { --from: 7; --span: 6; }
+}
+@media (max-width: 999.98px) {
+  /* potwierdzenie zajmuje cały ekran, a w krótkim kontakcie miejsce formularza, więc nic pod nim nie wskakuje */
+  .beta[data-view='receipt'] > .beta__body { min-height: calc(100lvh - var(--header-height) - 88px); }
+  .contact[data-view='receipt'] > .contact__body { min-height: var(--form-height); }
+}
+@media (min-width: 700px) and (max-width: 999.98px) {
+  .beta__intro { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--margin); }
+  .beta__intro h2 { grid-column: 1 / -1; }
+  .beta__intro p { margin-top: 1.3em; }
+}
+/* ################################################################ tablet i komputer: prawa kolumna stoi pod czarnym blokiem z nagłówka strony */
+@media (min-width: 700px) {
+  .beta .card__fields { --postal-code-width: calc(7.2 * var(--small-size) + 2 * var(--cell-side)); --columns: 4; grid-template-columns: var(--postal-code-width) minmax(0, 1fr) var(--postal-code-width) var(--block-width); }
+  .field-company, .field-email { --span: 3; }
+  .field-tax-id, .field-city, .field-phone { --from: 4; --span: 1; }
+  .field-street, .field-industry, .field-person { --span: 2; }
+  .field-postal-code { --from: 3; --span: 1; }
+  .field-website, .field-position { --from: 3; --span: 2; }
+  .has-other-industry .field-industry { --span: 1; }
+  .field-other-industry { --from: 2; --span: 1; }
+  .card__bottom { grid-template-columns: minmax(0, 1fr) var(--block-width); }
+  .options { grid-template-columns: minmax(0, 1fr) calc(var(--postal-code-width) + var(--block-width) + 1px); }
+}
+@media (min-width: 1000px) {
+  .beta, .contact { --form-unit: clamp(.86px, 100vw / 1440, 1.9px); --field-size: calc(21.5 * var(--form-unit)); --cell-side: calc(24 * var(--form-unit)); --cell-top: calc(16 * var(--form-unit)); --cell-bottom: calc(17 * var(--form-unit)); --card-side: var(--cell-side); --section-top: calc(var(--margin) * 2); }
+  .beta { --number-divisor: 5; display: grid; grid-template-columns: 37.5% 62.5%; padding-bottom: var(--section-top); }
+  .contact { --number-divisor: 5.8; } /* karta kontaktu jest niska, a potwierdzenie ma się w niej zmieścić */
+  /* odpowiedź, treść i wydruk stoją w jednym rzędzie, więc zielona karta ma wysokość formularza */
+  .contact .receipt__content { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) auto; min-height: var(--form-height, 0); padding-top: calc(30 * var(--form-unit)); } /* nadmiar wysokości zostaje pod numerem, a rząd stoi na dole */
+  .contact .receipt__content > * { grid-column: 1 / -1; }
+  .contact .receipt__content > .receipt__next { grid-column: 1; }
+  .contact .receipt__next > * { padding-block: calc(23.5 * var(--form-unit)); }
+  .contact .receipt__content > .receipt__actions { grid-column: 2; grid-template-columns: auto auto; border-bottom: 0; }
+  .contact .receipt__actions .expander { padding-left: var(--cell-side); border-left: 1px solid; }
+  .contact .receipt__fields { border-top: 1px solid; }
+  .contact .receipt__fields > div:last-child { border-bottom: 0; }
+  .beta__intro { position: sticky; top: calc(var(--header-height) + var(--section-top)); align-self: start; padding-bottom: 0; }
+  .option { font-size: calc(18 * var(--form-unit)); }
+  .option span { min-height: calc(68 * var(--form-unit)); }
+  .privacy-clause { padding-block: calc(24 * var(--form-unit)); }
+  .submit { min-height: calc(116 * var(--form-unit)); }
+  /* wynik trzyma się okna na tej samej wysokości co nagłówek po lewej */
+  [data-view='failure'] .card, .receipt__content { position: sticky; top: calc(var(--header-height) + var(--section-top)); }
+  [data-view='failure'] > *, [data-view='receipt'] > * { min-height: var(--form-height, 0); }
+  .failure { padding-block: calc(30 * var(--form-unit)) calc(44 * var(--form-unit)); }
+  .receipt__caption { margin-top: calc(44 * var(--form-unit)); padding-top: var(--cell-top); }
+  .receipt__number { padding-bottom: calc(18 * var(--form-unit)); font-size: calc((62.5vw - 2 * var(--cell-side)) / var(--number-divisor)); }
+  .receipt__next { display: grid; grid-template-columns: minmax(0, 1fr) calc(7.2 * var(--small-size) + 2 * var(--cell-side) + var(--block-width) + 2px); }
+  .receipt__next > * { padding-block: calc(20 * var(--form-unit)) calc(24 * var(--form-unit)); }
+  .receipt__next > * + * { border-left: 1px solid; }
+  .receipt__actions, .receipt__fields { grid-template-columns: minmax(0, 1fr) calc(7.2 * var(--small-size) + 2 * var(--cell-side) + var(--block-width) + 2px); }
+  .receipt__actions button { min-height: calc(76 * var(--form-unit)); }
+  .receipt__fields:not([hidden]) { display: grid; }
+  .receipt__fields > .is-wide { grid-column: 1 / -1; }
+  .receipt__fields > :not(.is-wide) + :not(.is-wide):nth-child(even) { border-left: 1px solid; }
+}
+@media (min-width: 1200px) {
+  .options { grid-template-columns: 29fr 18fr 40fr var(--block-width); } /* pierwsza i ostatnia linia wspólne z zamówieniami */
+  .field-monthly-orders .options { grid-template-columns: 1fr 1fr 1fr var(--block-width); }
+}
+
+/* wymuszone kolory systemu gaszą tła, a tu tłem są linie, zaznaczenie i zieleń */
+@media (forced-colors: active) {
+  .card, .card__fields, .card__bottom, .options { background: CanvasText; }
+  .card { outline: 1px solid; }
+  .submit { forced-color-adjust: none; background: CanvasText; color: Canvas; }
+  .option :checked + span, .submit__level { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .option :checked:focus-visible + span { outline-color: HighlightText; }
+}
+
+/* ---------- wydruk i zapis do PDF: samo potwierdzenie ---------- */
+@media print {
+  [data-printing] :is(.skip-link, .header > :not(.logo), main > :not([data-printing]), .footer, [data-printing] > :not(:has(.receipt)), .card, .receipt__actions, .receipt__next) { display: none; }
+  [data-printing] .header { position: static; height: auto; border: 0; }
+  [data-printing] .logo { padding: 0; }
+  [data-printing][data-view], [data-printing] .receipt { display: block; min-height: 0; padding: 0; background: none; color: #000; }
+  [data-printing] [data-printing] > * { display: block; min-height: 0; }
+  [data-printing] .receipt__content { position: static; padding: 0; }
+  [data-printing] .receipt h3 { margin: 28pt 0 0; padding: 0; font-size: 22pt; }
+  [data-printing] .receipt__caption { display: block; margin-top: 14pt; padding: 8pt 0 0; font-size: 9.5pt; }
+  [data-printing] .receipt__caption span + span::before { content: '· '; }
+  [data-printing] .receipt__number { padding: 2pt 0 14pt; font-size: 34pt; }
+  [data-printing] .receipt__fields { display: block !important; border-top: 1px solid; } /* także zwinięta */
+  [data-printing] .receipt__fields > div { display: grid; grid-template-columns: 38% 1fr; gap: 12pt; padding: 6pt 0; border: 0; border-bottom: .5pt solid #999; break-inside: avoid; }
+  [data-printing] .receipt__fields dt { font-size: 9.5pt; }
+  [data-printing] .receipt__fields dd { margin: 0; font-size: 10.5pt; }
+  [data-printing] .print-only { display: block; margin-top: 14pt; font-size: 9.5pt; }
+}
