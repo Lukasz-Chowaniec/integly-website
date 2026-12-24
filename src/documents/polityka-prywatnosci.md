@@ -71,7 +71,7 @@ Strona nie używa plików cookie, narzędzi analitycznych ani skryptów innych f
 
 ## 8. Zmiany polityki
 
-Każda nowa wersja ma własny numer i datę. Poprzednie wersje pozostają dostępne na tej stronie. Osoby, których dane są przechowywane, dostają e-mail o zmianie celu, odbiorców lub administratora, zanim zacznie ona obowiązywać.
+Każda nowa wersja ma własny numer i datę. Poprzednie wersje pozostają dostępne na tej stronie: [wersja 1](/polityka-prywatnosci/1/) z 24 grudnia 2026 r. Osoby, których dane są przechowywane, dostają e-mail o zmianie celu, odbiorców lub administratora, zanim zacznie ona obowiązywać.
 
 ## 9. Dane administratora
 

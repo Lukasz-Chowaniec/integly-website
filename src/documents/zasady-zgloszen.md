@@ -61,7 +61,7 @@ Przetwarzanie danych opisuje [polityka prywatności](/polityka-prywatnosci/).
 
 ## 10. Zmiany zasad
 
-Każda nowa wersja ma własny numer i datę. Dotyczy tylko zgłoszeń i wiadomości wysłanych od tej daty; do wcześniejszych stosuje się wersję z dnia wysłania. Poprzednie wersje pozostają dostępne na tej stronie.
+Każda nowa wersja ma własny numer i datę. Dotyczy tylko zgłoszeń i wiadomości wysłanych od tej daty; do wcześniejszych stosuje się wersję z dnia wysłania. Poprzednie wersje pozostają dostępne na tej stronie. Numeracja jest wspólna z polityką prywatności, dlatego pierwsza wersja zasad ma numer 2.
 
 ## 11. Dane usługodawcy
 

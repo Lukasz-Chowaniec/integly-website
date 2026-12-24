@@ -26,7 +26,7 @@ export function headValues(page: Page, settings: Settings): Record<string, strin
 
 /** listed: podstrona ma własny adres, więc można ją podać dalej; noindex: wyszukiwarka ma ją pominąć. */
 export function headConditions(page: Page, { production }: Settings): Record<string, boolean> {
-  return { listed: page.address !== null, noindex: !production || page.address === null }
+  return { listed: page.address !== null, noindex: !production || page.address === null || page.previousVersion === true }
 }
 
 /**
@@ -35,7 +35,7 @@ export function headConditions(page: Page, { production }: Settings): Record<str
  */
 export function filesForSearchEngines({ production, forms }: Settings): Record<string, string> {
   if (!production) return { 'robots.txt': 'User-agent: *\nAllow: /\n' }
-  const addresses = pagesFor(forms).flatMap((page) => (page.address === null ? [] : [`  <url><loc>${ORIGIN}${page.address}</loc></url>\n`]))
+  const addresses = pagesFor(forms).flatMap((page) => (page.address === null || page.previousVersion ? [] : [`  <url><loc>${ORIGIN}${page.address}</loc></url>\n`]))
   return {
     'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`,
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${addresses.join('')}</urlset>\n`,

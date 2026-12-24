@@ -5,7 +5,7 @@ import { PAGES, pagesFor } from '../../../build/pages.ts'
 import { buildSite, DOCUMENTS_VERSION, type BuiltSite } from './build-site.ts'
 
 const DOCUMENT_PAGES = ['polityka-prywatnosci/index.html', 'zasady-zgloszen/index.html']
-const LISTED = PAGES.filter((page) => page.address !== null)
+const LISTED = PAGES.filter((page) => page.address !== null && !page.previousVersion)
 const DATE_AND_VERSION = `5\u00a0stycznia\u00a02027\u00a0r.\u00a0Wersja\u00a0${DOCUMENTS_VERSION}.`
 
 let production: BuiltSite
@@ -94,6 +94,15 @@ describe('data i wersja dokumentów', () => {
     const receipts = [...document.querySelectorAll('.receipt .print-only')].map((note) => note.textContent)
     expect(receipts).toHaveLength(2)
     for (const receipt of receipts) expect(receipt).toContain(`Obowiązują od ${DATE_AND_VERSION}Polityka prywatności. Obowiązuje od ${DATE_AND_VERSION}`)
+  })
+
+  it('wydana wcześniej polityka zostaje pod stałym adresem, poza wyszukiwarkami, z odnośnikami w obie strony', () => {
+    const previous = parse(production, 'polityka-prywatnosci/1/index.html')
+    expect(previous.querySelector('.document__version')?.textContent).toMatch(/^Obowiązuje od 24\sgrudnia\s2026\sr\.\sWersja\s1\.$/)
+    expect(previous.querySelector('.document__body')?.textContent).toContain('Strona nie ma formularzy')
+    expect(previous.querySelector('.document__top a')?.getAttribute('href')).toBe('/polityka-prywatnosci/')
+    expect(meta(previous, 'robots')).toBe('noindex')
+    expect(parse(production, DOCUMENT_PAGES[0]).querySelector('.document__body a[href="/polityka-prywatnosci/1/"]')).not.toBeNull()
   })
 
   it('nowy numer wpisany w obu dokumentach trafia do formularzy', async () => {

@@ -13,6 +13,8 @@ export interface Page {
   descriptionDuringBeta?: string
   /** podstrona istnieje tylko wtedy, gdy strona ma choć jeden formularz */
   onlyWithForms?: boolean
+  /** poprzednia wersja dokumentu: dostępna pod stałym adresem, ale nie dla wyszukiwarek */
+  previousVersion?: boolean
 }
 
 /** Wszystkie podstrony. Nowa podstrona to szkielet HTML i wpis tutaj. */
@@ -31,6 +33,15 @@ export const PAGES: readonly Page[] = [
     address: '/polityka-prywatnosci/',
     title: 'Polityka prywatności – Integly',
     description: 'Jakie dane zbiera strona integly.pl, po co i jak długo.',
+  },
+  {
+    name: 'polityka-prywatnosci-1',
+    file: 'polityka-prywatnosci/1/index.html',
+    address: '/polityka-prywatnosci/1/',
+    title: 'Polityka prywatności, wersja 1 – Integly',
+    description: 'Poprzednia wersja polityki prywatności strony integly.pl.',
+    onlyWithForms: true, // bez formularzy to ona obowiązuje, pod adresem polityki
+    previousVersion: true,
   },
   {
     name: 'zasady-zgloszen',

@@ -4,6 +4,10 @@ Wszystkie istotne zmiany w projekcie są dokumentowane w tym pliku.
 
 Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.0.0/).
 
+## 2026-12-24 — przygotowanie strony z formularzami
+
+- Polityka prywatności w wersji 1, opublikowana 2026-12-24, zostaje pod `/polityka-prywatnosci/1/`: bez indeksowania i poza mapą strony, z odnośnikami do obecnej wersji i od niej.
+
 ## 2026-12-24 — wydanie bez formularzy
 
 - `VITE_FORMS=none` buduje się także na produkcję: bez formularzy, przycisków do nich i zasad zgłoszeń, z krótką polityką prywatności (`polityka-prywatnosci-bez-formularzy.md`, wersja 1). Odnośnik w stopce brzmi wtedy „Dane firmy i kontakt”.
