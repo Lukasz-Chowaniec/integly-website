@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
 import { loadEnv, type Plugin } from 'vite'
-import { renderDocument, type RenderedDocument } from './documents.ts'
+import { checkDocumentsAgree, renderDocument, type RenderedDocument } from './documents.ts'
 import { firstOrders } from './first-orders.ts'
 import { findProblems } from './output.ts'
 import { DOCUMENTS, NOT_FOUND, PAGES } from './pages.ts'
 import { assemble } from './partials.ts'
+import { filesForSearchEngines, headConditions, headValues } from './seo.ts'
 import { answerLikeProduction } from './server.ts'
 import { conditionsFor, readSettings, type Settings } from './settings.ts'
 
@@ -18,29 +19,34 @@ export function site(): Plugin {
   const read = (...path: string[]) => readFileSync(join(root, ...path), 'utf8')
 
   function documents(): Record<string, RenderedDocument> {
-    return Object.fromEntries(DOCUMENTS.map((name) => [name, renderDocument(read('src/documents', `${name}.md`), settings.documentsDate)]))
+    const rendered = Object.fromEntries(DOCUMENTS.map((name) => {
+      try {
+        return [name, renderDocument(read('src/documents', `${name}.md`), settings.documentsDate)]
+      } catch (error) {
+        throw new Error(`src/documents/${name}.md: ${error instanceof Error ? error.message : error}`, { cause: error })
+      }
+    }))
+    checkDocumentsAgree(rendered)
+    return rendered
   }
 
-  /** Jeden numer dla obu dokumentów: idzie z formularzem i musi wskazywać teksty, które gość miał przed sobą. */
-  function documentsVersion(rendered: Record<string, RenderedDocument>): string {
-    const numbers = DOCUMENTS.map((name) => rendered[name].versionNumber)
-    if (new Set(numbers).size > 1) throw new Error(`Dokumenty mają różne numery wersji: ${DOCUMENTS.map((name, i) => `${name} ${numbers[i]}`).join(', ')}. Wydaje się je zawsze razem.`)
-    return numbers[0]
-  }
-
-  function render(skeleton: string): string {
+  function render(skeleton: string, { path }: { path: string }): string {
+    const page = PAGES.find(({ file }) => `/${file}` === path)
+    if (!page) throw new Error(`Podstrony ${path} nie ma na liście w build/pages.ts.`)
     const rendered = documents()
+    const head = headValues(page, settings)
     return assemble(skeleton, {
       partial: (name) => read('src/partials', `${name}.html`),
-      conditions: conditionsFor(settings),
+      conditions: { ...conditionsFor(settings), ...headConditions(page, settings) },
       value(name, argument) {
         if (name === 'orders') return firstOrders()
-        if (name === 'documents-version') return documentsVersion(rendered)
+        // numer idzie z formularzem i wskazuje teksty, które gość miał przed sobą; w obu dokumentach jest ten sam
+        if (name === 'documents-version') return rendered[DOCUMENTS[0]].versionNumber
         const document = argument === undefined ? undefined : rendered[argument]
         if (name === 'document') return document?.html
         if (name === 'toc') return document?.toc
         if (name === 'version') return document?.version
-        return undefined
+        return argument === undefined ? head[name] : undefined
       },
     })
   }
@@ -81,8 +87,9 @@ export function site(): Plugin {
           const output = bundle[page.file]
           if (output?.type !== 'asset') this.error(`Budowanie nie oddało podstrony ${page.file}.`)
           const problems = findProblems(String(output.source))
-          if (problems.length > 0) this.error(`${page.file}: ${problems.join('; ')}.`)
+          if (problems.length > 0) this.error(`${page.file}: ${problems.join(' ')}`)
         }
+        for (const [fileName, source] of Object.entries(filesForSearchEngines(settings))) this.emitFile({ type: 'asset', fileName, source })
       },
     },
   }
