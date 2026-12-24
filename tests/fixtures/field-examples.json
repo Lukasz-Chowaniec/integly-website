@@ -1,0 +1,102 @@
+{
+    "about": "Przykłady wartości pól formularza strony integly.pl. Te same sprawdza strona i core, więc ich reguły nie rozejdą się po cichu. accepted: [wpisane, zapisane], refused: [wpisane, powód].",
+    "taxId": {
+        "accepted": [
+            ["1234563218", "1234563218"],
+            ["123-456-32-18", "1234563218"],
+            ["PL1234563218", "1234563218"],
+            ["pl 123 456 32 18", "1234563218"],
+            ["\u00a0123\u00a0456\u00a032\u00a018\u00a0", "1234563218"]
+        ],
+        "refused": [
+            ["PL", "NIP ma 10 cyfr"],
+            ["123456321", "NIP ma 10 cyfr"],
+            ["12345632180", "NIP ma 10 cyfr"],
+            ["DE1234563218", "NIP ma 10 cyfr"],
+            ["123.456.32.18", "NIP ma 10 cyfr"],
+            ["١٢٣٤٥٦٣٢١٨", "NIP ma 10 cyfr"],
+            ["1234563219", "NIP zawiera pomyłkę"],
+            ["1234563220", "NIP zawiera pomyłkę"],
+            ["0000000000", "NIP zawiera pomyłkę"]
+        ]
+    },
+    "postalCode": {
+        "accepted": [
+            ["00-001", "00-001"],
+            [" 43-300 ", "43-300"]
+        ],
+        "refused": [
+            ["00001", "Kod ma 5 cyfr"],
+            ["00 001", "Kod ma 5 cyfr"],
+            ["00–001", "Kod ma 5 cyfr"],
+            ["0-0001", "Kod ma 5 cyfr"],
+            ["00-0010", "Kod ma 5 cyfr"]
+        ]
+    },
+    "website": {
+        "accepted": [
+            ["polcien.example.com", "polcien.example.com"],
+            ["https://polcien.example.com/sklep?dzial=lampy&strona=2", "https://polcien.example.com/sklep?dzial=lampy&strona=2"],
+            ["HTTP://WWW.EXAMPLE.COM", "HTTP://WWW.EXAMPLE.COM"],
+            ["oświetlenie.example.com", "oświetlenie.example.com"],
+            ["example.com:8080/sklep?od=10:00", "example.com:8080/sklep?od=10:00"],
+            ["example.com, sklep.example.com; https://example.org", "example.com, sklep.example.com; https://example.org"]
+        ],
+        "refused": [
+            ["nie mam", "Adres strony jest nieprawidłowy"],
+            ["example", "Adres strony jest nieprawidłowy"],
+            ["https://example", "Adres strony jest nieprawidłowy"],
+            ["example..com", "Adres strony jest nieprawidłowy"],
+            ["example.com.", "Adres strony jest nieprawidłowy"],
+            ["ftp://example.com", "Adres strony jest nieprawidłowy"],
+            ["javascript:alert(1).pl", "Adres strony jest nieprawidłowy"],
+            ["example.com:port", "Adres strony jest nieprawidłowy"],
+            ["example.com i example.org", "Adres strony jest nieprawidłowy"]
+        ]
+    },
+    "email": {
+        "accepted": [
+            ["biuro@example.com", "biuro@example.com"],
+            ["anna.przykladowa+testy@sklep.example.com", "anna.przykladowa+testy@sklep.example.com"],
+            [" biuro@oświetlenie.example.com ", "biuro@oświetlenie.example.com"]
+        ],
+        "refused": [
+            ["biuro", "Adres e-mail jest nieprawidłowy"],
+            ["biuro@example", "Adres e-mail jest nieprawidłowy"],
+            ["@example.com", "Adres e-mail jest nieprawidłowy"],
+            ["biuro@example..com", "Adres e-mail jest nieprawidłowy"],
+            ["biuro@example.com.", "Adres e-mail jest nieprawidłowy"],
+            ["biuro@@example.com", "Adres e-mail jest nieprawidłowy"],
+            ["moje biuro@example.com", "Adres e-mail jest nieprawidłowy"],
+            ["biuro@example.com, sklep@example.com", "Adres e-mail jest nieprawidłowy"]
+        ]
+    },
+    "phone": {
+        "accepted": [
+            ["500000000", "500000000"],
+            ["500 000 000", "500 000 000"],
+            ["(22) 500-00-00", "(22) 500-00-00"],
+            ["+48 500 000 000", "+48 500 000 000"],
+            ["48500000000", "48500000000"],
+            ["0048 500 000 000", "0048 500 000 000"],
+            ["+49 30 1234567", "+49 30 1234567"],
+            ["+49 123456", "+49 123456"],
+            ["0044 20 7946 0958", "0044 20 7946 0958"]
+        ],
+        "refused": [
+            ["50000000", "Numer telefonu ma 9 cyfr"],
+            ["5000000000", "Numer telefonu ma 9 cyfr"],
+            ["500 000 000 w. 12", "Numer telefonu ma 9 cyfr"],
+            ["brak", "Numer telefonu ma 9 cyfr"],
+            ["+48 500", "Numer telefonu jest nieprawidłowy"],
+            ["+49 12345", "Numer telefonu jest nieprawidłowy"],
+            ["+1234567890123456", "Numer telefonu jest nieprawidłowy"]
+        ]
+    },
+    "message": {
+        "accepted": [
+            ["Dwa sklepy\u000bi konto Allegro", "Dwa sklepy\ni konto Allegro"]
+        ],
+        "refused": []
+    }
+}
